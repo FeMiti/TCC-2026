@@ -1,3 +1,5 @@
+import random
+
 class Simulador:
 
     #constantes
@@ -11,7 +13,12 @@ class Simulador:
     ESTADO_DESLOCAMENTO="deslocamento"
     ESTADO_MINIGAME="minigame"
 
-    def __init__(self, agente, minigames, tarefas, ansiedade_inicial, limite_avancos_sem_task):
+    #tipo de tarefa
+    TIPO_NORMAL="normal"
+    TIPO_COMPULSORIA="compulsoria"
+    TIPO_RELAXANTE="relaxante"
+
+    def __init__(self, agente, minigames, tarefas, tarefas_compulsorias, ansiedade_inicial, limite_avancos_sem_task):
 
         #referencias a dados externos
         self.agente=agente
@@ -19,6 +26,7 @@ class Simulador:
 
         #informações partida
         self.tarefas_restantes=list(tarefas)
+        self.tarefas_compulsorias=list(tarefas_compulsorias)
         self.tarefas_concluidas=[]
         self.ansiedade=ansiedade_inicial
 
@@ -31,6 +39,14 @@ class Simulador:
         #controle dano inatividade
         self.dano_inatividade_pendente=False
         self.tarefa_concluida_nessa_contagem=False
+
+        #controle tarefas
+        self.tarefa_pendente=None
+        self.tipo_tarefa_pendente=None
+        self.tipo_tarefa_atual=None
+
+        #controle compulsoes
+        self.ultima_tarefa_compulsoria=False
 
         #estado do agente
         self.estado=self.ESTADO_OCIOSO
@@ -87,13 +103,36 @@ class Simulador:
 
         return self.observacoes, self.resumo_partida
 
+    def _iniciar_proximo_ciclo(self):
+
+        #selecionar tarefa se não tiver
+        if self.tarefa_pendente is None:
+            self._selecionar_tarefa_pendente()
+
+        #verificar dificuldade
+        dificil=self.minigames[self.tarefa_pendente]["minigame_dificil"]
+
+        #calcular chance relaxamento
+        chance_relaxar=self.agente.obter_chance_relaxar(self.ansiedade,dificil)
+
+        #iniciar relaxamento se decidir
+        if random.random()<chance_relaxar:
+            self._iniciar_tarefa("Relaxar",self.TIPO_RELAXANTE)
+
+        #ou, iniciar tarefa pendente
+        else:
+            self._iniciar_tarefa(self.tarefa_pendente,self.tipo_tarefa_pendente)
+
+
     def _atualizar_relogio(self):
-        pass
+
+        if self.contagem%self.CONTAGENS_AVANCO_RELOGIO==0:
+            self.avancos_relogio+=1
 
     def _processar_estado_agente(self):
 
         if self.estado==self.ESTADO_DESLOCAMENTO:
-            self._prcessar_deslocamento()
+            self._processar_deslocamento()
 
         elif self.estado==self.ESTADO_MINIGAME:
             self._processar_minigame()
@@ -120,6 +159,39 @@ class Simulador:
     def _resolver_dano_inatividade(self):
         pass
 
+    def _obter_chance_compulsoria(self):
+
+        if self.ansiedade<40:
+            chance=0
+
+        elif self.ansiedade<70:
+            chance=1/3
+
+        else:
+            chance=2/3
+
+        return random.random()<chance
+
+    def _selecionar_tarefa_pendente(self):
+
+        if self.ultima_tarefa_compulsoria:
+            self.tipo_tarefa_pendente=self.TIPO_NORMAL
+
+        elif self._obter_chance_compulsoria():
+            self.tipo_tarefa_pendente=self.TIPO_COMPULSORIA
+
+        else:
+            self.tipo_tarefa_pendente=self.TIPO_NORMAL
+
+        if self.tipo_tarefa_pendente==self.TIPO_COMPULSORIA:
+            self.tarefa_pendente=random.choice(self.tarefas_compulsorias)
+
+        else:
+            self.tarefa_pendente=random.choice(self.tarefas_restantes)
+
+    def _iniciar_tarefa(self, tarefa, tipo):
+        pass
+
     def _verificar_resultado(self):
 
         if self.ansiedade>=100:
@@ -129,7 +201,7 @@ class Simulador:
             self.resultado="vitoria"
 
         elif self.contagem>=self.CONTAGENS_MAXIMA:
-            self.resultado=="derrota_tempo"
+            self.resultado="derrota_tempo"
 
         if self.resultado is not None:
             self.partida_encerrada=True
@@ -145,5 +217,5 @@ class Simulador:
     def _registrar_observacao(self):
         pass
 
-    def _registrar_ananlise_final(self):
+    def _registrar_analise_final(self):
         pass
