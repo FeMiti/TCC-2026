@@ -51,6 +51,8 @@ class Simulador:
         #estado do agente
         self.estado=self.ESTADO_OCIOSO
         self.minigame_atual=None
+        self.minigame_anterior=None
+        self.comodo_atual="corredor"
         self.contagem_chegada_prevista=None
         self.contagem_termino_prevista=None
 
@@ -123,11 +125,14 @@ class Simulador:
         else:
             self._iniciar_tarefa(self.tarefa_pendente,self.tipo_tarefa_pendente)
 
-
     def _atualizar_relogio(self):
 
         if self.contagem%self.CONTAGENS_AVANCO_RELOGIO==0:
             self.avancos_relogio+=1
+            self.avancos_sem_task+=1
+
+        if self.avancos_sem_task>=self.limite_avancos_sem_task:
+            self.dano_inatividade_pendente=True
 
     def _processar_estado_agente(self):
 
@@ -190,7 +195,19 @@ class Simulador:
             self.tarefa_pendente=random.choice(self.tarefas_restantes)
 
     def _iniciar_tarefa(self, tarefa, tipo):
-        pass
+
+        self.minigame_atual=tarefa
+        self.tipo_tarefa_atual=tipo
+
+        mesmo_minigame=self.minigame_anterior==tarefa
+        mesmo_comodo=self.comodo_atual==self.minigames[tarefa]["comodo"]
+
+        tempo_deslocamento=self.agente.obter_tempo_deslocamento(mesmo_minigame,mesmo_comodo)
+
+        contagens_deslocamento=round(tempo_deslocamento/self.DURACAO_CONTAGEM)
+        self.contagem_chegada_prevista=self.contagem+contagens_deslocamento
+
+        self.estado=self.ESTADO_DESLOCAMENTO
 
     def _verificar_resultado(self):
 

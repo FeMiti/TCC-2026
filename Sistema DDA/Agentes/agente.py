@@ -1,3 +1,5 @@
+import random
+
 class Agente:
 
     def __init__(self, nome, perfil):
@@ -44,3 +46,18 @@ class Agente:
         chance_final=chance_base+modificador
 
         return min(1.0,max(0.0,chance_final))
+
+    def obter_tempo_deslocamento(self,mesmo_minigame,mesmo_comodo):
+
+        variacao=random.choice([-0.5,0,0.5])
+
+        if mesmo_minigame:
+            tempo_movimento=self.perfil["Tempo Movimento"]["mesma_task"]
+
+        elif mesmo_comodo:
+            tempo_movimento=self.perfil["Tempo Movimento"]["mesmo_comodo"]
+
+        else:
+            tempo_movimento=self.perfil["Tempo Movimento"]["comodos_diferente"]
+
+        return tempo_movimento+variacao
