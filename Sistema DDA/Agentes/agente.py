@@ -61,3 +61,11 @@ class Agente:
             tempo_movimento=self.perfil["Tempo Movimento"]["comodos_diferente"]
 
         return tempo_movimento+variacao
+
+    def obter_tempo_conclusao(self, minigame):
+
+        variacao=random.choice([-0.5,0,0.5])
+
+        tempo_conclusao=self.perfil[minigame]["tempo_medio"]
+
+        return tempo_conclusao+variacao

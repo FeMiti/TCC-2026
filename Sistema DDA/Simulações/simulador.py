@@ -18,7 +18,12 @@ class Simulador:
     TIPO_COMPULSORIA="compulsoria"
     TIPO_RELAXANTE="relaxante"
 
-    def __init__(self, agente, minigames, tarefas, tarefas_compulsorias, ansiedade_inicial, limite_avancos_sem_task):
+    #cura e dano
+    CURA_COMPULSORIA=5.0
+    CURA_RELAXANTE=25.0
+    DANO_INATIVIDADE=10.0
+
+    def __init__(self, agente, minigames, tarefas, tarefas_compulsorias, ansiedade_inicial, limite_avancos_sem_task, intervalos_avancos_dano):
 
         #referencias a dados externos
         self.agente=agente
@@ -35,6 +40,8 @@ class Simulador:
         self.avancos_relogio=0
         self.avancos_sem_task=0
         self.limite_avancos_sem_task=limite_avancos_sem_task
+        self.intervalos_avancos_dano=intervalos_avancos_dano
+        self.primeiro_dano_inatividade_aplicado=False
 
         #controle dano inatividade
         self.dano_inatividade_pendente=False
@@ -131,7 +138,13 @@ class Simulador:
             self.avancos_relogio+=1
             self.avancos_sem_task+=1
 
-        if self.avancos_sem_task>=self.limite_avancos_sem_task:
+        if self.primeiro_dano_inatividade_aplicado:
+            limite_atual=self.intervalos_avancos_dano
+
+        else:
+            limite_atual=self.limite_avancos_sem_task
+
+        if self.avancos_sem_task>=limite_atual:
             self.dano_inatividade_pendente=True
 
     def _processar_estado_agente(self):
@@ -153,16 +166,92 @@ class Simulador:
             self._iniciar_proximo_ciclo()
 
     def _processar_deslocamento(self):
-        pass
+
+        if self.contagem>=self.contagem_chegada_prevista:
+            self.comodo_atual=self.minigames[self.minigame_atual]["comodo"]
+            self._iniciar_minigame()
+
+    def _iniciar_minigame(self):
+
+        tempo_conclusao=self.agente.obter_tempo_conclusao(self.minigame_atual)
+
+        contagens_conclusao=round(tempo_conclusao/self.DURACAO_CONTAGEM)
+        self.contagem_termino_prevista=self.contagem+contagens_conclusao
+
+        self.estado=self.ESTADO_MINIGAME
 
     def _processar_minigame(self):
-        pass
+
+        if self.contagem>=self.contagem_termino_prevista:
+            self._concluir_minigame()
 
     def _concluir_minigame(self):
-        pass
+
+        #erro dos minigames + dano
+        if self.tipo_tarefa_atual==self.TIPO_RELAXANTE:
+            dano_ansiedade=0
+
+        else:
+            distribuicao=self.agente.obter_distribuicao_erros(self.minigame_atual)
+
+            numero_erros=random.choices(
+                population=list(distribuicao.keys()),
+                weights=list(distribuicao.values()),
+                k=1
+            )[0]
+
+            dano_ansiedade=numero_erros*self.minigames[self.minigame_atual]["dano_erro"]
+        
+        self.ansiedade+=dano_ansiedade
+
+        #cura dos minigame
+        if self.ansiedade<100:
+
+            if self.tipo_tarefa_atual==self.TIPO_COMPULSORIA:
+                cura=self.CURA_COMPULSORIA
+
+            elif self.tipo_tarefa_atual==self.TIPO_RELAXANTE:
+                cura=self.CURA_RELAXANTE
+
+            self.ansiedade=max(0,self.ansiedade-cura)
+
+        #controle das tasks
+        if self.tipo_tarefa_atual==self.TIPO_COMPULSORIA:
+            self.ultima_tarefa_compulsoria=True
+
+        elif self.tipo_tarefa_atual==self.TIPO_NORMAL:
+
+            self.ultima_tarefa_compulsoria=False
+
+            self.tarefa_concluida_nessa_contagem=True
+
+            self.tarefas_restantes.remove(self.minigame_atual)
+            self.tarefas_concluidas.append(self.minigame_atual)
+
+        #finalizar minigame
+        self.minigame_anterior=self.minigame_atual
+
+        if self.tipo_tarefa_atual!=self.TIPO_RELAXANTE:
+            self.tarefa_pendente=None
+            self.tipo_tarefa_pendente=None
+
+        self.estado=self.ESTADO_OCIOSO
 
     def _resolver_dano_inatividade(self):
-        pass
+
+        if self.tarefa_concluida_nessa_contagem:
+
+            self.avancos_sem_task=0
+            self.primeiro_dano_inatividade_aplicado=False
+            self.dano_inatividade_pendente=False
+
+        elif self.dano_inatividade_pendente:
+
+            self.ansiedade+=self.DANO_INATIVIDADE
+
+            self.avancos_sem_task=0
+            self.dano_inatividade_pendente=False
+            self.primeiro_dano_inatividade_aplicado=True
 
     def _obter_chance_compulsoria(self):
 
