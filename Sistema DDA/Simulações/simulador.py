@@ -67,6 +67,16 @@ class Simulador:
         self.partida_encerrada=False
         self.resultado=None
 
+        #valores anteriores para primeiro ciclo
+        self.ansiedade_anterior=self.ansiedade
+        self.tarefas_concluidas_anterior=0
+        self.avancos_relogio_anterior=0
+
+        #valores para media
+        self.soma_ansiedade=self.ansiedade
+        self.quantidades_amostras_ansiedade=1
+        self.minigames_dificeis=0
+
         #dados coletados
         self.observacoes=[]
         self.resumo_partida=None
@@ -100,6 +110,10 @@ class Simulador:
 
             #3 - processa estado agente
             self._processar_estado_agente()
+
+            #controle ansiedade média
+            self.soma_ansiedade+=self.ansiedade
+            self.quantidades_amostras_ansiedade+=1
 
             #4 - verifica vitória/derrota
             self._verificar_resultado()
@@ -177,6 +191,9 @@ class Simulador:
 
         contagens_conclusao=round(tempo_conclusao/self.DURACAO_CONTAGEM)
         self.contagem_termino_prevista=self.contagem+contagens_conclusao
+
+        if self.minigames[self.minigame_atual]["minigame_dificil"]:
+            self.minigames_dificeis+=1
 
         self.estado=self.ESTADO_MINIGAME
 
@@ -321,7 +338,63 @@ class Simulador:
             self._registrar_observacao()
 
     def _registrar_observacao(self):
-        pass
+
+        #valores
+        total_tarefas_concluidas=len(self.tarefas_concluidas)
+
+        #montagem observacao
+        observacao={
+            "id_observacao": len(self.observacoes)+1,
+
+            "tarefas_restantes": len(self.tarefas_restantes),
+            "tempo_decorrido": self.avancos_relogio,
+            "ansiedade": self.ansiedade,
+
+            "tarefas_concluidas_intervalo": total_tarefas_concluidas-self.tarefas_concluidas_anterior,
+            "tempo_intervalo": self.avancos_relogio-self.avancos_relogio_anterior,
+            "ansiedade_intervalo": self.ansiedade-self.ansiedade_anterior
+        }
+
+        #adiciona na lista
+        self.observacoes.append(observacao)
+
+        #atualiza valores
+        self.tarefas_concluidas_anterior=total_tarefas_concluidas
+        self.avancos_relogio_anterior=self.avancos_relogio
+        self.ansiedade_anterior=self.ansiedade
 
     def _registrar_analise_final(self):
-        pass
+
+        #determinar resultado para o ML
+        if self.resultado=="vitoria":
+            resultado="vitoria"
+            motivo_derrota=None
+
+        elif self.resultado=="derrota_ansiedade":
+            resultado="derrota"
+            motivo_derrota="ansiedade"
+
+        elif self.resultado=="derrota_tempo":
+            resultado="derrota"
+            motivo_derrota="tempo"
+
+        else:
+            raise ValueError("Resultado da partida desconhecido.")
+
+        #atualizar observacoes
+        for observacao in self.observacoes:
+            observacao["resultado"]=resultado
+
+        #calc ansiedade media
+        ansiedade_media=self.soma_ansiedade/self.quantidades_amostras_ansiedade
+
+        #registrar analise final
+        self.resumo_partida={
+            "resultado": resultado,
+            "motivo_derrota": motivo_derrota,
+            "tempo_total": self.tempo_simulado,
+            "tarefas_concluidas": len(self.tarefas_concluidas),
+            "ansiedade_final": self.ansiedade,
+            "ansiedade_media": ansiedade_media,
+            "minigames_dificeis": self.minigames_dificeis
+        }
