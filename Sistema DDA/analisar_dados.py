@@ -12,6 +12,8 @@ ORDEM_PERFIS=[
 
 def main():
 
+    print("Iniciando carregamento de dados...")
+
     #carregar dados
     df=pd.read_csv(ARQUIVO,encoding="utf-8-sig")
 
