@@ -109,14 +109,8 @@ class Simulador:
             self._atualizar_relogio()
 
             #3 - processa estado agente
-            self._processar_estado_agente()
-
-            #controle ansiedade média
-            self.soma_ansiedade+=self.ansiedade
-            self.quantidades_amostras_ansiedade+=1
-
             #4 - verifica vitória/derrota
-            self._verificar_resultado()
+            self._processar_estado_agente()
 
             #5 - coleta dados, se precisar
             self._coletar_dados()
@@ -175,8 +169,11 @@ class Simulador:
         #resolve dano inatividade
         self._resolver_dano_inatividade()
 
-        #se terminou tarefa, inicia próximo ciclo, se tiver mais tarefas restantes
-        if self.estado==self.ESTADO_OCIOSO and self.tarefas_restantes:
+        #verifica resultado da partida
+        self._verificar_resultado()
+
+        #se terminou tarefa, inicia próximo ciclo, se tiver mais tarefas restantes e a partida não acabou
+        if self.estado==self.ESTADO_OCIOSO and not self.partida_encerrada:
             self._iniciar_proximo_ciclo()
 
     def _processar_deslocamento(self):
@@ -192,8 +189,9 @@ class Simulador:
         contagens_conclusao=round(tempo_conclusao/self.DURACAO_CONTAGEM)
         self.contagem_termino_prevista=self.contagem+contagens_conclusao
 
-        if self.minigames[self.minigame_atual]["minigame_dificil"]:
-            self.minigames_dificeis+=1
+        if self.tipo_tarefa_atual!=self.TIPO_RELAXANTE:
+            if self.minigames[self.minigame_atual]["minigame_dificil"]:
+                self.minigames_dificeis+=1
 
         self.estado=self.ESTADO_MINIGAME
 
@@ -222,15 +220,16 @@ class Simulador:
         self.ansiedade+=dano_ansiedade
 
         #cura dos minigame
-        if self.ansiedade<100:
+        if self.tipo_tarefa_atual==self.TIPO_COMPULSORIA or self.tipo_tarefa_atual==self.TIPO_RELAXANTE:
 
-            if self.tipo_tarefa_atual==self.TIPO_COMPULSORIA:
-                cura=self.CURA_COMPULSORIA
+            if self.ansiedade<100:
+                if self.tipo_tarefa_atual==self.TIPO_COMPULSORIA:
+                    cura=self.CURA_COMPULSORIA
 
-            elif self.tipo_tarefa_atual==self.TIPO_RELAXANTE:
-                cura=self.CURA_RELAXANTE
+                elif self.tipo_tarefa_atual==self.TIPO_RELAXANTE:
+                    cura=self.CURA_RELAXANTE
 
-            self.ansiedade=max(0,self.ansiedade-cura)
+                self.ansiedade=max(0,self.ansiedade-cura)
 
         #controle das tasks
         if self.tipo_tarefa_atual==self.TIPO_COMPULSORIA:
@@ -330,6 +329,9 @@ class Simulador:
             self.partida_encerrada=True
 
     def _coletar_dados(self):
+
+        self.soma_ansiedade+=self.ansiedade
+        self.quantidades_amostras_ansiedade+=1
 
         if (
             self.contagem%self.CONTAGENS_COLETA==0
