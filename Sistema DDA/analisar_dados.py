@@ -12,7 +12,9 @@ ORDEM_PERFIS=[
 
 def main():
 
-    print("Iniciando carregamento de dados...")
+    print("\n"+"="*55)
+    print("ANÁLISE DE DADOS DO SIMULADOR")
+    print("="*55)
 
     #carregar dados
     df=pd.read_csv(ARQUIVO,encoding="utf-8-sig")
@@ -171,5 +173,5 @@ def main():
         na_rep="-"
     ))
 
-if __name__=="_main_":
+if __name__=="__main__":
     main()
