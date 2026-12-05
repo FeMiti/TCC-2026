@@ -4,9 +4,7 @@ class Simulador:
 
     #constantes
     DURACAO_CONTAGEM=0.5
-    CONTAGENS_AVANCO_RELOGIO=15
     CONTAGENS_COLETA=20
-    CONTAGENS_MAXIMA=720
 
     #estados agente
     ESTADO_OCIOSO="ocioso"
@@ -19,11 +17,10 @@ class Simulador:
     TIPO_RELAXANTE="relaxante"
 
     #cura e dano
-    CURA_COMPULSORIA=5.0
     CURA_RELAXANTE=25.0
     DANO_INATIVIDADE=10.0
 
-    def __init__(self, agente, minigames, tarefas, tarefas_compulsorias, ansiedade_inicial, limite_avancos_sem_task, intervalos_avancos_dano):
+    def __init__(self, agente, minigames, tarefas, tarefas_compulsorias, dificuldade):
 
         #referencias a dados externos
         self.agente=agente
@@ -33,14 +30,12 @@ class Simulador:
         self.tarefas_restantes=list(tarefas)
         self.tarefas_compulsorias=list(tarefas_compulsorias)
         self.tarefas_concluidas=[]
-        self.ansiedade=ansiedade_inicial
+        self.ansiedade=0
 
         #controle tempo
         self.contagem=0
         self.avancos_relogio=0
         self.avancos_sem_task=0
-        self.limite_avancos_sem_task=limite_avancos_sem_task
-        self.intervalos_avancos_dano=intervalos_avancos_dano
         self.primeiro_dano_inatividade_aplicado=False
 
         #controle dano inatividade
@@ -71,6 +66,29 @@ class Simulador:
         self.ansiedade_anterior=self.ansiedade
         self.tarefas_concluidas_anterior=0
         self.avancos_relogio_anterior=0
+
+        #dificuldade
+        self.dificuldade=dificuldade
+
+        #ajustes de dificuldade
+        match dificuldade:
+            case 0:
+                self.limite_avancos_sem_task=3
+                self.intervalos_avancos_dano=3
+                self.contagens_avanco_relogio=20
+                self.cura_compulsoria=10
+            case 1:
+                self.limite_avancos_sem_task=3
+                self.intervalos_avancos_dano=2
+                self.contagens_avanco_relogio=15
+                self.cura_compulsoria=5
+            case 2:
+                self.limite_avancos_sem_task=2
+                self.intervalos_avancos_dano=2
+                self.contagens_avanco_relogio=10
+                self.cura_compulsoria=0
+
+        self.contagens_maxima=self.contagens_avanco_relogio*48
 
         #valores para media
         self.soma_ansiedade=self.ansiedade
@@ -142,7 +160,7 @@ class Simulador:
 
     def _atualizar_relogio(self):
 
-        if self.contagem%self.CONTAGENS_AVANCO_RELOGIO==0:
+        if self.contagem%self.contagens_avanco_relogio==0:
             self.avancos_relogio+=1
             self.avancos_sem_task+=1
 
@@ -224,7 +242,7 @@ class Simulador:
 
             if self.ansiedade<100:
                 if self.tipo_tarefa_atual==self.TIPO_COMPULSORIA:
-                    cura=self.CURA_COMPULSORIA
+                    cura=self.cura_compulsoria
 
                 elif self.tipo_tarefa_atual==self.TIPO_RELAXANTE:
                     cura=self.CURA_RELAXANTE
@@ -271,14 +289,17 @@ class Simulador:
 
     def _obter_chance_compulsoria(self):
 
-        if self.ansiedade<40:
+        if self.ansiedade<40 and self.dificuldade<2:
             chance=0
 
-        elif self.ansiedade<70:
+        elif (self.ansiedade<70 and self.dificuldade<2) or (self.ansiedade<40 and self.dificuldade>=2):
             chance=1/3
 
-        else:
+        elif self.dificuldade<2 or (self.ansiedade<70 and self.dificuldade>=2):
             chance=2/3
+
+        else:
+            chance=1
 
         return random.random()<chance
 
@@ -322,7 +343,7 @@ class Simulador:
         elif not self.tarefas_restantes:
             self.resultado="vitoria"
 
-        elif self.contagem>=self.CONTAGENS_MAXIMA:
+        elif self.contagem>=self.contagens_maxima:
             self.resultado="derrota_tempo"
 
         if self.resultado is not None:
@@ -333,10 +354,7 @@ class Simulador:
         self.soma_ansiedade+=self.ansiedade
         self.quantidades_amostras_ansiedade+=1
 
-        if (
-            self.contagem%self.CONTAGENS_COLETA==0
-            or self.partida_encerrada
-        ):
+        if (self.contagem%self.CONTAGENS_COLETA==0):
             self._registrar_observacao()
 
     def _registrar_observacao(self):
@@ -354,7 +372,9 @@ class Simulador:
 
             "tarefas_concluidas_intervalo": total_tarefas_concluidas-self.tarefas_concluidas_anterior,
             "tempo_intervalo": self.avancos_relogio-self.avancos_relogio_anterior,
-            "ansiedade_intervalo": self.ansiedade-self.ansiedade_anterior
+            "ansiedade_intervalo": self.ansiedade-self.ansiedade_anterior,
+
+            "dificuldade": self.dificuldade
         }
 
         #adiciona na lista
@@ -395,8 +415,10 @@ class Simulador:
             "resultado": resultado,
             "motivo_derrota": motivo_derrota,
             "tempo_total": self.tempo_simulado,
+            "avancos_totais": self.avancos_relogio,
             "tarefas_concluidas": len(self.tarefas_concluidas),
             "ansiedade_final": self.ansiedade,
             "ansiedade_media": ansiedade_media,
-            "minigames_dificeis": self.minigames_dificeis
+            "minigames_dificeis": self.minigames_dificeis,
+            "dificuldade": self.dificuldade
         }

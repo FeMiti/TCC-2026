@@ -10,6 +10,12 @@ ORDEM_PERFIS=[
     "Novato"
 ]
 
+NOMES_DIFICULDADES={
+    0: "FÁCIL",
+    1: "NORMAL",
+    2: "DIFÍCIL"
+}
+
 def main():
 
     print("\n"+"="*55)
@@ -41,6 +47,19 @@ def main():
         df["ansiedade_media"], errors="coerce"
     )
 
+    #converter dificuldade
+    df["dificuldade"]=pd.to_numeric(
+        df["dificuldade"], errors="coerce"
+    )
+
+    if df["dificuldade"].isna().any():
+        raise ValueError("Existem partidas sem dificuldade.")
+
+    df["dificuldade"]=df["dificuldade"].astype(int)
+
+    if not df["dificuldade"].isin([0, 1, 2]).all():
+        raise ValueError("Foi encontrada uma dificuldade desconhecida.")
+
     #identificar perfis existentes
     perfis_existentes=list(df["perfil"].unique())
 
@@ -55,14 +74,41 @@ def main():
         if p not in perfis 
     ]
 
+    #analise geral
+    analisar_grupo(df,perfis,"TODAS AS DIFICULDADES")
+
+    #analise por dificuldade
+    for dificuldade in [0,1,2]:
+
+        df_dificuldade=df[
+            df["dificuldade"]==dificuldade
+        ]
+
+        titulo=(
+            f"DIFICULDADE {dificuldade} -"
+            f"{NOMES_DIFICULDADES[dificuldade]}"
+        )
+
+        if df_dificuldade.empty:
+            print(f"\n{titulo}: nenhuma partida registrada.")
+
+        else:
+            analisar_grupo(df_dificuldade,perfis,titulo)
+
+def analisar_grupo(df_grupo,perfis,titulo):
+
+    print("\n" + "=" * 55)
+    print(titulo)
+    print("=" * 55)
+
     #separar vitorias e derrotas
-    vitorias=df[df["resultado"]=="vitoria"]
-    derrotas=df[df["resultado"]=="derrota"]
+    vitorias=df_grupo[df_grupo["resultado"]=="vitoria"]
+    derrotas=df_grupo[df_grupo["resultado"]=="derrota"]
 
     #vitorias e derrotas por perfil
     contagem=pd.crosstab(
-        df["perfil"],
-        df["resultado"]
+        df_grupo["perfil"],
+        df_grupo["resultado"]
     )
 
     contagem=contagem.reindex(
@@ -109,7 +155,7 @@ def main():
     print("ESTATÍSTICAS GERAIS")
     print("="*55)
 
-    total_partidas=len(df)
+    total_partidas=len(df_grupo)
     total_vitorias=len(vitorias)
     total_derrotas=len(derrotas)
 
@@ -130,7 +176,7 @@ def main():
 
     #tempo medio perfil e result
 
-    tempo_medio=df.pivot_table(
+    tempo_medio=df_grupo.pivot_table(
         index="perfil",
         columns="resultado",
         values="tempo_total",
@@ -152,7 +198,7 @@ def main():
     ))
 
     #ansiedade media perfil e result
-    ansiedade_media=df.pivot_table(
+    ansiedade_media=df_grupo.pivot_table(
         index="perfil",
         columns="resultado",
         values="ansiedade_media",

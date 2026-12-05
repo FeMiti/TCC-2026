@@ -7,12 +7,7 @@ from Minigames.tarefas import tarefas, tarefas_compulsorias
 from Agentes.agente import Agente
 from Simulações.simulador import Simulador
 
-PARTIDAS_POR_PERFIL=5
-
-ANSIEDADE_INICIAL=0
-
-X=2
-Y=2
+PARTIDAS_POR_PERFIL=1000
 
 SEED_SIMULACAO=42
 
@@ -27,33 +22,33 @@ for nome_perfil in ["Cauteloso","Apressado","Experiente","Novato"]:
 
     dados_perfil=perfis[nome_perfil]
 
-    for i in range(PARTIDAS_POR_PERFIL):
+    for dificuldade in range(3):
 
-        id_partida+=1
+        for i in range(PARTIDAS_POR_PERFIL):
 
-        agente=Agente(nome_perfil,dados_perfil)
+            id_partida+=1
 
-        simulador=Simulador(
-            agente,
-            minigames,
-            tarefas,
-            tarefas_compulsorias,
-            ANSIEDADE_INICIAL,
-            X,
-            Y
-        )
+            agente=Agente(nome_perfil,dados_perfil)
 
-        observacoes, resumo=simulador.executar()
+            simulador=Simulador(
+                agente,
+                minigames,
+                tarefas,
+                tarefas_compulsorias,
+                dificuldade
+            )
 
-        for observacao in observacoes:
-            observacao["id_partida"]=id_partida
-            observacao["perfil"]=nome_perfil
+            observacoes, resumo=simulador.executar()
 
-        resumo["id_partida"]=id_partida
-        resumo["perfil"]=nome_perfil
+            for observacao in observacoes:
+                observacao["id_partida"]=id_partida
+                observacao["perfil"]=nome_perfil
 
-        dados_ml.extend(observacoes)
-        dados_analise.append(resumo)
+            resumo["id_partida"]=id_partida
+            resumo["perfil"]=nome_perfil
+
+            dados_ml.extend(observacoes)
+            dados_analise.append(resumo)
 
 df_ml=pd.DataFrame(dados_ml)
 df_analise=pd.DataFrame(dados_analise)
