@@ -36,6 +36,9 @@ class Simulador:
         self.contagem=0
         self.avancos_relogio=0
         self.avancos_sem_task=0
+        self.contagens_avanco_relogio=15
+        self.limite_avancos_sem_task=2
+        self.intervalos_avancos_dano=2
         self.primeiro_dano_inatividade_aplicado=False
 
         #controle dano inatividade
@@ -73,20 +76,14 @@ class Simulador:
         #ajustes de dificuldade
         match dificuldade:
             case 0:
-                self.limite_avancos_sem_task=3
-                self.intervalos_avancos_dano=3
-                self.contagens_avanco_relogio=20
-                self.cura_compulsoria=10
-            case 1:
-                self.limite_avancos_sem_task=3
-                self.intervalos_avancos_dano=2
-                self.contagens_avanco_relogio=15
                 self.cura_compulsoria=5
+                self.modificador_dano_ansiedade=0
+            case 1:
+                self.cura_compulsoria=5
+                self.modificador_dano_ansiedade=5
             case 2:
-                self.limite_avancos_sem_task=2
-                self.intervalos_avancos_dano=2
-                self.contagens_avanco_relogio=10
                 self.cura_compulsoria=0
+                self.modificador_dano_ansiedade=5
 
         self.contagens_maxima=self.contagens_avanco_relogio*48
 
@@ -233,7 +230,7 @@ class Simulador:
                 k=1
             )[0]
 
-            dano_ansiedade=numero_erros*self.minigames[self.minigame_atual]["dano_erro"]
+            dano_ansiedade=numero_erros*(self.minigames[self.minigame_atual]["dano_erro"]+self.modificador_dano_ansiedade)
         
         self.ansiedade+=dano_ansiedade
 
