@@ -20,11 +20,12 @@ class Simulador:
     CURA_RELAXANTE=25.0
     DANO_INATIVIDADE=10.0
 
-    def __init__(self, agente, minigames, tarefas, tarefas_compulsorias, dificuldade):
+    def __init__(self, agente, minigames, tarefas, tarefas_compulsorias, dificuldade, dda):
 
         #referencias a dados externos
         self.agente=agente
         self.minigames=minigames
+        self.dda=dda
 
         #informações partida
         self.tarefas_restantes=list(tarefas)
@@ -73,6 +74,10 @@ class Simulador:
         #dificuldade
         self.dificuldade=dificuldade
 
+        #dda
+        if self.dda is not None:
+            dificuldade=1
+
         #ajustes de dificuldade
         match dificuldade:
             case 0:
@@ -91,6 +96,11 @@ class Simulador:
         self.soma_ansiedade=self.ansiedade
         self.quantidades_amostras_ansiedade=1
         self.minigames_dificeis=0
+
+        #valores analise dda
+        self.aumentou_dificuldade=0
+        self.diminuiu_dificuldade=0
+        self.manteve_dificuldade=0
 
         #dados coletados
         self.observacoes=[]
@@ -374,6 +384,11 @@ class Simulador:
             "dificuldade": self.dificuldade
         }
 
+        if self.dda is not None:
+            decisao=self.dda.avaliar(observacao)
+            self._aplicar_mudanca_dda(decisao)
+            observacao["decisao_dda"]=decisao
+
         #adiciona na lista
         self.observacoes.append(observacao)
 
@@ -381,6 +396,34 @@ class Simulador:
         self.tarefas_concluidas_anterior=total_tarefas_concluidas
         self.avancos_relogio_anterior=self.avancos_relogio
         self.ansiedade_anterior=self.ansiedade
+
+    def _aplicar_mudanca_dda(self, decisao):
+
+        dificuldade_anterior=self.dificuldade
+
+        self.dificuldade+=decisao
+        self.dificuldade=min(0,max(self.dificuldade,2))
+
+        match self.dificuldade-dificuldade_anterior:
+            case -1:
+                self.diminuiu_dificuldade+=1
+            case 0:
+                self.manteve_dificuldade+=1
+            case 1:
+                self.aumentou_dificuldade+=1
+
+        if self.dificuldade!=dificuldade_anterior:
+            match self.dificuldade:
+                case 0:
+                    self.cura_compulsoria=5
+                    self.modificador_dano_ansiedade=0
+                case 1:
+                    self.cura_compulsoria=5
+                    self.modificador_dano_ansiedade=5
+                case 2:
+                    self.cura_compulsoria=0
+                    self.modificador_dano_ansiedade=5
+
 
     def _registrar_analise_final(self):
 
@@ -417,5 +460,8 @@ class Simulador:
             "ansiedade_final": self.ansiedade,
             "ansiedade_media": ansiedade_media,
             "minigames_dificeis": self.minigames_dificeis,
-            "dificuldade": self.dificuldade
+            "dificuldade": self.dificuldade if self.dda is None else -1,
+            "aumentos_dificuldade": self.aumentou_dificuldade,
+            "dificuldade_mantida": self.manteve_dificuldade,
+            "diminuioes_dificuldade": self.diminuiu_dificuldade
         }

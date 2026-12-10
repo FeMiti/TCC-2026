@@ -6,8 +6,9 @@ from Minigames.minigames import minigames
 from Minigames.tarefas import tarefas, tarefas_compulsorias
 from Agentes.agente import Agente
 from Simulações.simulador import Simulador
+from Simulações.dda import DDA
 
-PARTIDAS_POR_PERFIL=1000
+PARTIDAS_POR_PERFIL=1
 
 SEED_SIMULACAO=42
 
@@ -17,12 +18,13 @@ dados_ml=[]
 dados_analise=[]
 
 id_partida=0
+dda=DDA()
 
 for nome_perfil in ["Cauteloso","Apressado","Experiente","Novato"]:
 
     dados_perfil=perfis[nome_perfil]
 
-    for dificuldade in range(3):
+    for dificuldade in range(1):
 
         for i in range(PARTIDAS_POR_PERFIL):
 
@@ -35,7 +37,8 @@ for nome_perfil in ["Cauteloso","Apressado","Experiente","Novato"]:
                 minigames,
                 tarefas,
                 tarefas_compulsorias,
-                dificuldade
+                dificuldade,
+                dda
             )
 
             observacoes, resumo=simulador.executar()
@@ -53,5 +56,5 @@ for nome_perfil in ["Cauteloso","Apressado","Experiente","Novato"]:
 df_ml=pd.DataFrame(dados_ml)
 df_analise=pd.DataFrame(dados_analise)
 
-df_ml.to_csv("dados_ml.csv",index=False,encoding="utf-8-sig")
-df_analise.to_csv("analise_partidas.csv", index=False, encoding="utf-8-sig")
+df_ml.to_csv("dados_ml_dda8.csv",index=False,encoding="utf-8-sig")
+df_analise.to_csv("analise_partidas_dda8.csv", index=False, encoding="utf-8-sig")

@@ -2,6 +2,10 @@ from pathlib import Path
 import pandas as pd
 import joblib
 
+from Simulações.configuracoes import COLUNAS_X, ALVO, CHAVES_PARTIDA
+
+import matplotlib.pyplot as plt
+
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 
@@ -10,29 +14,16 @@ from sklearn.metrics import (
     balanced_accuracy_score,
     classification_report,
     confusion_matrix,
-    brier_score_loss
+    brier_score_loss,
+    log_loss,
+    roc_auc_score,
+    average_precision_score
 )
 
+from sklearn.calibration import calibration_curve
+
 ARQUIVO_CSV=Path(__file__).parent/"dados_ml.csv"
-ARQUIVO_MODELO=Path(__file__).parent/"modelo_dda.joblib"
-
-COLUNAS_X=[
-    "tarefas_restantes",
-    "tempo_decorrido",
-    "ansiedade",
-    "tarefas_concluidas_intervalo",
-    "tempo_intervalo",
-    "ansiedade_intervalo",
-    "dificuldade"
-]
-
-ALVO="resultado"
-
-CHAVES_PARTIDA=[
-    "id_partida",
-    "perfil",
-    "dificuldade"
-]
+ARQUIVO_MODELO=Path(__file__).parent/"modelo_dda8.joblib"
 
 def main():
 
@@ -136,6 +127,8 @@ def main():
     #criar e treinar RF
     modelo=RandomForestClassifier(
         n_estimators=200,
+        max_depth=20,
+        min_samples_leaf=2,
         random_state=42,
         n_jobs=-1
     )
@@ -189,10 +182,83 @@ def main():
 
     print("\nBrier Score: ",brier)
 
-    #salvar modelo
-    joblib.dump(modelo,ARQUIVO_MODELO)
+    logloss=log_loss(
+        (y_teste=="vitoria").astype(int),
+        probabilidades,
+        labels=[0,1]
+    )
 
-    print("Modelo salvo com sucesso!!!")
+    print("\nLog loss: ",logloss)
+
+    rocauc=roc_auc_score(
+        (y_teste=="vitoria").astype(int),
+        probabilidade_vitoria
+    )
+
+    print("\nROC-AUC: ",rocauc)
+
+    avrprec=average_precision_score(
+        (y_teste=="vitoria").astype(int),
+        probabilidade_vitoria
+    )
+
+    print("\nPrecisão Média: ",avrprec)
+
+    fracao_vitorias, prob_media=calibration_curve(
+        (y_teste=="vitoria").astype(int),
+        probabilidade_vitoria,
+        n_bins=10,
+        strategy="quantile"
+    )
+
+    #gráfico
+    plt.figure(figsize=(8, 6))
+
+    # Curva do nosso modelo
+    plt.plot(
+        prob_media,
+        fracao_vitorias,
+        marker="o",
+        label="Random Forest"
+    )
+
+    # Linha de calibração perfeita
+    plt.plot(
+        [0, 1],
+        [0, 1],
+        linestyle="--",
+        label="Calibração perfeita"
+    )
+
+    plt.xlabel("Probabilidade média prevista de vitória")
+    plt.ylabel("Fração de vitórias observadas")
+
+    plt.title("Curva de calibração")
+
+    plt.xlim(0, 1)
+    plt.ylim(0, 1)
+
+    plt.grid(True)
+    plt.legend()
+
+    plt.tight_layout()
+    plt.show()
+
+    while True:
+        salvar=input("Salvar modelo? 0 - Não / 1 - Sim: ")
+
+        if salvar=='0':
+            print("Okay.")
+            break
+
+        elif salvar=='1':
+            #salvar modelo
+            joblib.dump(modelo,ARQUIVO_MODELO)
+            print("Modelo salvo com sucesso!!!")
+            break
+
+        else:
+            print("Não responde a pergunta.")
 
 if __name__=="__main__":
     main()

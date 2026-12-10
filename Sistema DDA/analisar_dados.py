@@ -11,6 +11,7 @@ ORDEM_PERFIS=[
 ]
 
 NOMES_DIFICULDADES={
+    -1: "DDA",
     0: "FÁCIL",
     1: "NORMAL",
     2: "DIFÍCIL"
@@ -78,14 +79,14 @@ def main():
     analisar_grupo(df,perfis,"TODAS AS DIFICULDADES")
 
     #analise por dificuldade
-    for dificuldade in [0,1,2]:
+    for dificuldade in [-1,0,1,2]:
 
         df_dificuldade=df[
             df["dificuldade"]==dificuldade
         ]
 
         titulo=(
-            f"DIFICULDADE {dificuldade} -"
+            f"DIFICULDADE {dificuldade} - "
             f"{NOMES_DIFICULDADES[dificuldade]}"
         )
 
@@ -215,6 +216,40 @@ def analisar_grupo(df_grupo,perfis,titulo):
     print("=" * 55)
 
     print(ansiedade_media.to_string(
+        float_format=lambda x: f"{x:.2f}",
+        na_rep="-"
+    ))
+
+    # Comportamento do DDA
+    variaveis_dda = [
+        "aumentos_dificuldade",
+        "diminuicoes_dificuldade",
+        "dificuldade_mantida"
+    ]
+
+    comportamento_dda = df_grupo.pivot_table(
+        index="perfil",
+        columns="resultado",
+        values=variaveis_dda,
+        aggfunc="mean"
+    )
+
+    comportamento_dda = comportamento_dda.reindex(
+        index=perfis
+    )
+
+    comportamento_dda = comportamento_dda.reindex(
+        columns=pd.MultiIndex.from_product([
+            variaveis_dda,
+            ["vitoria", "derrota"]
+        ])
+    )
+
+    print("\n" + "=" * 55)
+    print("COMPORTAMENTO DO DDA POR PERFIL")
+    print("=" * 55)
+
+    print(comportamento_dda.to_string(
         float_format=lambda x: f"{x:.2f}",
         na_rep="-"
     ))
