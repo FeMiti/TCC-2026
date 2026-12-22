@@ -72,11 +72,11 @@ public class OrdenarLivros : MonoBehaviour, IMinigame
         switch (currentCriteria)
         {
             case SortCriteria.Name:
-                criteriaText.text="alfabeticamente";
+                criteriaText.text="pelo título";
                 break;
             
             case SortCriteria.Color:
-                criteriaText.text="pela ordem das cores do espectro";
+                criteriaText.text="pelas cores";
                 break;
 
             case SortCriteria.Height:
@@ -88,7 +88,7 @@ public class OrdenarLivros : MonoBehaviour, IMinigame
                 break;
         }
 
-        directionText.text = currentDirection == SortDirection.Ascending ? "do menor para o maior." : "do maior para o menor.";
+        directionText.text = currentDirection == SortDirection.Ascending ? "crescente." : "decrescente.";
     }
 
     private void UpdateBooks()

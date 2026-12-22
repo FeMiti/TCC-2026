@@ -8,6 +8,8 @@ public class BookUI : MonoBehaviour
     [SerializeField] private TMP_Text title;
     [SerializeField] private Image bookCover;
     [SerializeField] private RectTransform rectTransform;
+
+    private Color corOriginal;
     
     private OrdenarLivros minigameLivros;
     public BookData Data {get; private set;}
@@ -48,10 +50,18 @@ public class BookUI : MonoBehaviour
                 bookCover.color=Color.violet;
                 break;
         }
+
+        corOriginal=bookCover.color;
     }
 
     public void OnBookClicked()
     {
+        TurnBrighter();
         minigameLivros.SelectBook(Data);
+    }
+
+    private void TurnBrighter()
+    {
+        bookCover.color=Color.Lerp(corOriginal,Color.white,0.25f);
     }
 }

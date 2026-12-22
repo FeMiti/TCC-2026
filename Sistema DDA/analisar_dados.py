@@ -1,7 +1,7 @@
 import pandas as pd
 from pathlib import Path
 
-ARQUIVO = Path(__file__).parent/"analise_partidas.csv"
+ARQUIVO = Path(__file__).parent/"analise_partidas_dda9_4-50-70.csv"
 
 ORDEM_PERFIS=[
     "Cauteloso",
@@ -58,7 +58,7 @@ def main():
 
     df["dificuldade"]=df["dificuldade"].astype(int)
 
-    if not df["dificuldade"].isin([0, 1, 2]).all():
+    if not df["dificuldade"].isin([-1, 0, 1, 2]).all():
         raise ValueError("Foi encontrada uma dificuldade desconhecida.")
 
     #identificar perfis existentes
@@ -223,8 +223,10 @@ def analisar_grupo(df_grupo,perfis,titulo):
     # Comportamento do DDA
     variaveis_dda = [
         "aumentos_dificuldade",
+        "dificuldade_mantida",
         "diminuicoes_dificuldade",
-        "dificuldade_mantida"
+        "dificuldade_media",
+        "desempenho"
     ]
 
     comportamento_dda = df_grupo.pivot_table(

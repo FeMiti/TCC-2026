@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class SepararRoupas : MonoBehaviour, IMinigame
 {
@@ -25,6 +26,7 @@ public class SepararRoupas : MonoBehaviour, IMinigame
 
     [Header("Remaining Pile")]
     [SerializeField] private TMP_Text clothName;
+    [SerializeField] private RawImage clothImage;
 
     [SerializeField] private Transform brotherContainer;
     [SerializeField] private Transform sisterContainer;
@@ -55,6 +57,7 @@ public class SepararRoupas : MonoBehaviour, IMinigame
     {
         ShuffleClothes(remainingClothes);
         canSort=true;
+        clothImage.enabled=true;
         PickNextCloth();
     }
 
@@ -64,10 +67,12 @@ public class SepararRoupas : MonoBehaviour, IMinigame
         {
             currentCloth=remainingClothes[0];
             clothName.text=currentCloth.name;
+            clothImage.texture=currentCloth.imagem;
         }
         else
         {
             clothName.text="Todas as roupas separadas";
+            clothImage.enabled=false;
         }
     }
 

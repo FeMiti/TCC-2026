@@ -91,7 +91,7 @@ public class Entrega : MonoBehaviour, IMinigame
 
     public void FinishMinigame()
     {
-       TaskManager.Instance.CompleteTask(TaskList.ReceberEntrega);
+       TaskManager.Instance.CompleteTask(TaskList.AtenderPorta);
        minigameManager.CloseMinigame(); 
     }
 }

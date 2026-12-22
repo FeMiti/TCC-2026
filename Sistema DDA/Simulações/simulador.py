@@ -76,10 +76,10 @@ class Simulador:
 
         #dda
         if self.dda is not None:
-            dificuldade=1
+            self.dificuldade=1
 
         #ajustes de dificuldade
-        match dificuldade:
+        match self.dificuldade:
             case 0:
                 self.cura_compulsoria=5
                 self.modificador_dano_ansiedade=0
@@ -94,7 +94,8 @@ class Simulador:
 
         #valores para media
         self.soma_ansiedade=self.ansiedade
-        self.quantidades_amostras_ansiedade=1
+        self.quantidades_amostras=1
+        self.soma_dificuldade=self.dificuldade
         self.minigames_dificeis=0
 
         #valores analise dda
@@ -323,6 +324,8 @@ class Simulador:
 
         if self.tipo_tarefa_pendente==self.TIPO_COMPULSORIA:
             self.tarefa_pendente=random.choice(self.tarefas_compulsorias)
+            if self.dificuldade<=0 and self.minigames[self.tarefa_pendente]["minigame_dificil"]:
+                self.tarefa_pendente=random.choice(self.tarefas_compulsorias)
 
         else:
             self.tarefa_pendente=random.choice(self.tarefas_restantes)
@@ -359,7 +362,8 @@ class Simulador:
     def _coletar_dados(self):
 
         self.soma_ansiedade+=self.ansiedade
-        self.quantidades_amostras_ansiedade+=1
+        self.soma_dificuldade+=self.dificuldade
+        self.quantidades_amostras+=1
 
         if (self.contagem%self.CONTAGENS_COLETA==0):
             self._registrar_observacao()
@@ -385,9 +389,10 @@ class Simulador:
         }
 
         if self.dda is not None:
-            decisao=self.dda.avaliar(observacao)
+            desempenho,decisao=self.dda.avaliar(observacao)
             self._aplicar_mudanca_dda(decisao)
             observacao["decisao_dda"]=decisao
+            observacao["desempenho"]=desempenho
 
         #adiciona na lista
         self.observacoes.append(observacao)
@@ -402,7 +407,7 @@ class Simulador:
         dificuldade_anterior=self.dificuldade
 
         self.dificuldade+=decisao
-        self.dificuldade=min(0,max(self.dificuldade,2))
+        self.dificuldade=max(0,min(self.dificuldade,2))
 
         match self.dificuldade-dificuldade_anterior:
             case -1:
@@ -443,12 +448,20 @@ class Simulador:
         else:
             raise ValueError("Resultado da partida desconhecido.")
 
+        desempenho_medio=0
+
         #atualizar observacoes
         for observacao in self.observacoes:
             observacao["resultado"]=resultado
+            if self.dda is not None:
+                desempenho_medio+=observacao["desempenho"]
 
         #calc ansiedade media
-        ansiedade_media=self.soma_ansiedade/self.quantidades_amostras_ansiedade
+        ansiedade_media=self.soma_ansiedade/self.quantidades_amostras
+        dificuldade_media=self.soma_dificuldade/self.quantidades_amostras
+
+        if self.dda is not None:
+            desempenho_medio/=len(self.observacoes)
 
         #registrar analise final
         self.resumo_partida={
@@ -461,7 +474,9 @@ class Simulador:
             "ansiedade_media": ansiedade_media,
             "minigames_dificeis": self.minigames_dificeis,
             "dificuldade": self.dificuldade if self.dda is None else -1,
+            "dificuldade_media": dificuldade_media,
             "aumentos_dificuldade": self.aumentou_dificuldade,
             "dificuldade_mantida": self.manteve_dificuldade,
-            "diminuioes_dificuldade": self.diminuiu_dificuldade
+            "diminuicoes_dificuldade": self.diminuiu_dificuldade,
+            "desempenho": desempenho_medio if self.dda is not None else 0
         }

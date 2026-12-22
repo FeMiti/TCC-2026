@@ -1,0 +1,413 @@
+Modelo 0:
+
+modelo=RandomForestClassifier(
+        n_estimators=200,
+        random_state=42,
+        n_jobs=-1
+    )
+
+Acurácia:  0.7880637653155329
+
+Relatório de classificação: 
+              precision    recall  f1-score   support
+
+     Vitória       0.77      0.80      0.78     22043
+     Derrota       0.80      0.78      0.79     23499
+
+    accuracy                           0.79     45542
+   macro avg       0.79      0.79      0.79     45542
+weighted avg       0.79      0.79      0.79     45542
+
+
+Matriz de confusão: 
+               Previsto: vitória  Previsto: derrota
+Real: vitória              17575               4468
+Real: derrota               5184              18315
+
+Acurácia balanceada:  0.7883500674224484
+
+Brier Score:  0.15196584590603912
+
+======================================================================================
+Modelo 1:
+
+modelo=RandomForestClassifier(
+        n_estimators=200,
+        max_depth=12,
+        min_samples_leaf=5,
+        random_state=42,
+        n_jobs=-1
+    )
+
+Acurácia:  0.8110974485090685
+
+Relatório de classificação: 
+              precision    recall  f1-score   support
+
+     Vitória       0.79      0.84      0.81     22043
+     Derrota       0.84      0.79      0.81     23499
+
+    accuracy                           0.81     45542
+   macro avg       0.81      0.81      0.81     45542
+weighted avg       0.81      0.81      0.81     45542
+
+
+Matriz de confusão: 
+               Previsto: vitória  Previsto: derrota
+Real: vitória              18416               3627
+Real: derrota               4976              18523
+
+Acurácia balanceada:  0.8118521384348145
+
+Brier Score:  0.13238251030988882
+
+Log loss:  0.41387670835880275
+
+ROC-AUC:  0.8951779952501915
+
+Precisão Média:  0.8855916736569117
+
+========================================================================================
+Modelo 2:
+
+modelo=RandomForestClassifier(
+        n_estimators=200,
+        max_depth=16,
+        min_samples_leaf=5,
+        random_state=42,
+        n_jobs=-1
+    )
+
+Acurácia:  0.8096482367924114
+
+Relatório de classificação: 
+              precision    recall  f1-score   support
+
+     Vitória       0.79      0.83      0.81     22043
+     Derrota       0.83      0.79      0.81     23499
+
+    accuracy                           0.81     45542
+   macro avg       0.81      0.81      0.81     45542
+weighted avg       0.81      0.81      0.81     45542
+
+
+Matriz de confusão: 
+               Previsto: vitória  Previsto: derrota
+Real: vitória              18292               3751
+Real: derrota               4918              18581
+
+Acurácia balanceada:  0.8102735492038194
+
+Brier Score:  0.1316926421131017
+
+Log loss:  0.409252212834904
+
+ROC-AUC:  0.8946454746963599
+
+Precisão Média:  0.8847055540956036
+
+========================================================================================
+Modelo 3:
+
+modelo=RandomForestClassifier(
+        n_estimators=200,
+        max_depth=8,
+        min_samples_leaf=5,
+        random_state=42,
+        n_jobs=-1
+    )
+
+Acurácia:  0.8029950375477581
+
+Relatório de classificação: 
+              precision    recall  f1-score   support
+
+     Vitória       0.77      0.85      0.81     22043
+     Derrota       0.84      0.76      0.80     23499
+
+    accuracy                           0.80     45542
+   macro avg       0.81      0.80      0.80     45542
+weighted avg       0.81      0.80      0.80     45542
+
+
+Matriz de confusão: 
+               Previsto: vitória  Previsto: derrota
+Real: vitória              18690               3353
+Real: derrota               5619              17880
+
+Acurácia balanceada:  0.8043858301653235
+
+Brier Score:  0.13987120063614894
+
+Log loss:  0.43916671577719146
+
+ROC-AUC:  0.8873730616742296
+
+Precisão Média:  0.8770184929787583
+
+=======================================================================================
+Modelo 4:
+
+modelo=RandomForestClassifier(
+        n_estimators=200,
+        max_depth=12,
+        min_samples_leaf=10,
+        random_state=42,
+        n_jobs=-1
+    )
+
+Acurácia:  0.8106363356901322
+
+Relatório de classificação: 
+              precision    recall  f1-score   support
+
+     Vitória       0.79      0.84      0.81     22043
+     Derrota       0.84      0.79      0.81     23499
+
+    accuracy                           0.81     45542
+   macro avg       0.81      0.81      0.81     45542
+weighted avg       0.81      0.81      0.81     45542
+
+
+Matriz de confusão: 
+               Previsto: vitória  Previsto: derrota
+Real: vitória              18417               3626
+Real: derrota               4998              18501
+
+Acurácia balanceada:  0.8114067163469629
+
+Brier Score:  0.13248587252236352
+
+Log loss:  0.4143632188584191
+
+ROC-AUC:  0.895059634504558
+
+Precisão Média:  0.8853810821654792
+
+========================================================================================
+Modelo 5:
+
+modelo=RandomForestClassifier(
+        n_estimators=200,
+        max_depth=12,
+        min_samples_leaf=2,
+        random_state=42,
+        n_jobs=-1
+    )
+
+Acurácia:  0.8108778709762418
+
+Relatório de classificação: 
+              precision    recall  f1-score   support
+
+     Vitória       0.79      0.84      0.81     22043
+     Derrota       0.84      0.79      0.81     23499
+
+    accuracy                           0.81     45542
+   macro avg       0.81      0.81      0.81     45542
+weighted avg       0.81      0.81      0.81     45542
+
+
+Matriz de confusão: 
+               Previsto: vitória  Previsto: derrota
+Real: vitória              18427               3616
+Real: derrota               4997              18502
+
+Acurácia balanceada:  0.8116548232270744
+
+Brier Score:  0.13225317912277876
+
+Log loss:  0.4133262005649899
+
+ROC-AUC:  0.8952615695063646
+
+Precisão Média:  0.8856065559587817
+
+==================================================================================
+Modelo 6:
+
+Acurácia:  0.8074085459575776
+
+Relatório de classificação: 
+              precision    recall  f1-score   support
+
+     Vitória       0.79      0.83      0.81     22043
+     Derrota       0.83      0.79      0.81     23499
+
+    accuracy                           0.81     45542
+   macro avg       0.81      0.81      0.81     45542
+weighted avg       0.81      0.81      0.81     45542
+
+
+Matriz de confusão: 
+               Previsto: vitória  Previsto: derrota
+Real: vitória              18196               3847
+Real: derrota               4924              18575
+
+Acurácia balanceada:  0.8079683221589626
+
+Brier Score:  0.1330509789604307
+
+Log loss:  0.41311609718887027
+
+ROC-AUC:  0.8919190220487867
+
+Precisão Média:  0.8806422691904916
+
+=========================================================================================
+Modelo 7:
+
+modelo=RandomForestClassifier(
+        n_estimators=200,
+        max_depth=16,
+        min_samples_leaf=2,
+        random_state=42,
+        n_jobs=-1
+    )
+
+Acurácia:  0.8084844758684292
+
+Relatório de classificação: 
+              precision    recall  f1-score   support
+
+     Vitória       0.79      0.83      0.81     22043
+     Derrota       0.83      0.79      0.81     23499
+
+    accuracy                           0.81     45542
+   macro avg       0.81      0.81      0.81     45542
+weighted avg       0.81      0.81      0.81     45542
+
+
+Matriz de confusão: 
+               Previsto: vitória  Previsto: derrota
+Real: vitória              18309               3734
+Real: derrota               4988              18511
+
+Acurácia balanceada:  0.809169734066101
+
+Brier Score:  0.13261366459801527
+
+Log loss:  0.41119759262577255
+
+ROC-AUC:  0.8928178277918652
+
+Precisão Média:  0.8825961177222668
+
+=======================================================================================
+Modelo 8:
+
+modelo=RandomForestClassifier(
+        n_estimators=200,
+        max_depth=20,
+        min_samples_leaf=2,
+        random_state=42,
+        n_jobs=-1
+    )
+
+Acurácia:  0.8029950375477581
+
+Relatório de classificação: 
+              precision    recall  f1-score   support
+
+     Vitória       0.78      0.82      0.80     22043
+     Derrota       0.82      0.79      0.81     23499
+
+    accuracy                           0.80     45542
+   macro avg       0.80      0.80      0.80     45542
+weighted avg       0.80      0.80      0.80     45542
+
+
+Matriz de confusão: 
+               Previsto: vitória  Previsto: derrota
+Real: vitória              18037               4006
+Real: derrota               4966              18533
+
+Acurácia balanceada:  0.8034680799846472
+
+Brier Score:  0.13790168044692086
+
+Log loss:  0.4282463545842213
+
+ROC-AUC:  0.8837678886732411
+
+Precisão Média:  0.8711420759972112
+
+=======================================================================================
+
+Modelo 9:
+
+modelo=RandomForestClassifier(
+        n_estimators=100,
+        max_depth=20,
+        min_samples_leaf=2,
+        random_state=42,
+        n_jobs=-1
+    )
+
+Acurácia:  0.8024021782091256
+
+Relatório de classificação: 
+              precision    recall  f1-score   support
+
+     Vitória       0.78      0.82      0.80     22043
+     Derrota       0.82      0.79      0.80     23499
+
+    accuracy                           0.80     45542
+   macro avg       0.80      0.80      0.80     45542
+weighted avg       0.80      0.80      0.80     45542
+
+
+Matriz de confusão: 
+               Previsto: vitória  Previsto: derrota
+Real: vitória              18013               4030
+Real: derrota               4969              18530
+
+Acurácia balanceada:  0.8028598569716776
+
+Brier Score:  0.13801920729035783
+
+Log loss:  0.4300223797067605
+
+ROC-AUC:  0.8835657374504003
+
+Precisão Média:  0.8709904628881212
+
+=========================================================================================
+
+Modelo 10:
+
+modelo=RandomForestClassifier(
+        n_estimators=100,
+        max_depth=16,
+        min_samples_leaf=2,
+        random_state=42,
+        n_jobs=-1
+    )
+
+Acurácia:  0.8083088138421677
+
+Relatório de classificação: 
+              precision    recall  f1-score   support
+
+     Vitória       0.79      0.83      0.81     22043
+     Derrota       0.83      0.79      0.81     23499
+
+    accuracy                           0.81     45542
+   macro avg       0.81      0.81      0.81     45542
+weighted avg       0.81      0.81      0.81     45542
+
+
+Matriz de confusão: 
+               Previsto: vitória  Previsto: derrota
+Real: vitória              18309               3734
+Real: derrota               4996              18503
+
+Acurácia balanceada:  0.808999514056739
+
+Brier Score:  0.13272757754412276
+
+Log loss:  0.4115839920169449
+
+ROC-AUC:  0.892647692726481
+
+Precisão Média:  0.8823519738987581

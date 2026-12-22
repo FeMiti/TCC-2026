@@ -2,14 +2,14 @@ public enum TaskList
 {
     None,
     /* Normal Tasks */
-    ReceberEntrega,
+    AtenderPorta,
     ResponderMensagem,
     FazerTarefa,
     SepararRoupas,
-    LavarLouça,
+    LavarLouças,
     /* Compulsion Tasks */
     ChecarPorta,
-    LavarMaos,
+    LavarMãos,
     OrdenarLivros,
     /* Ending Tasks */
     Descansar,

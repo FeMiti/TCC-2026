@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using System.Text.RegularExpressions;
 
 public class TaskUI : MonoBehaviour
 {
@@ -12,6 +13,6 @@ public class TaskUI : MonoBehaviour
     {
         numberRemainingTasksText.text="Tarefas Restantes: " + remaining;
         
-        currentTaskText.text=TaskManager.Instance.currentTask.ToString();
+        currentTaskText.text=Regex.Replace(TaskManager.Instance.currentTask.ToString(),"(\\B[A-Z])"," $1");
     }
 }

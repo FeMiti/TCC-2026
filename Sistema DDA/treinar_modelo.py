@@ -23,7 +23,7 @@ from sklearn.metrics import (
 from sklearn.calibration import calibration_curve
 
 ARQUIVO_CSV=Path(__file__).parent/"dados_ml.csv"
-ARQUIVO_MODELO=Path(__file__).parent/"modelo_dda8.joblib"
+ARQUIVO_MODELO=Path(__file__).parent/"modelo_dda11.joblib"
 
 def main():
 
@@ -127,7 +127,7 @@ def main():
     #criar e treinar RF
     modelo=RandomForestClassifier(
         n_estimators=200,
-        max_depth=20,
+        max_depth=18,
         min_samples_leaf=2,
         random_state=42,
         n_jobs=-1

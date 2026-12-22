@@ -12,6 +12,7 @@ public class DoorInteract : MonoBehaviour, IInteract
     [SerializeField] private float openAngle=90f;
     private float duration=1f;
     [SerializeField] private bool positiveAngle=true;
+    [SerializeField] GameObject root;
 
 
     private bool isOpen=false;
@@ -22,7 +23,7 @@ public class DoorInteract : MonoBehaviour, IInteract
 
     private void Start()
     {
-        closedRotation=transform.localRotation;
+        closedRotation=root.transform.localRotation;
 
         float negpos=positiveAngle?1:-1;
 
@@ -40,7 +41,7 @@ public class DoorInteract : MonoBehaviour, IInteract
     {
         isMoving=true;
 
-        Quaternion startRotation=transform.localRotation;
+        Quaternion startRotation=root.transform.localRotation;
         Quaternion targetRotation=isOpen?closedRotation:openRotation;
 
         float elapsed=0f;
@@ -51,12 +52,12 @@ public class DoorInteract : MonoBehaviour, IInteract
 
             float t=elapsed/duration;
 
-            transform.localRotation=Quaternion.Lerp(startRotation,targetRotation,t);
+            root.transform.localRotation=Quaternion.Lerp(startRotation,targetRotation,t);
 
             yield return null;
         }
 
-        transform.localRotation=targetRotation;
+        root.transform.localRotation=targetRotation;
 
         isOpen=!isOpen;
         isMoving=false;

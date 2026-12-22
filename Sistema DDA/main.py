@@ -8,7 +8,7 @@ from Agentes.agente import Agente
 from Simulações.simulador import Simulador
 from Simulações.dda import DDA
 
-PARTIDAS_POR_PERFIL=1
+PARTIDAS_POR_PERFIL=300
 
 SEED_SIMULACAO=42
 
@@ -22,9 +22,13 @@ dda=DDA()
 
 for nome_perfil in ["Cauteloso","Apressado","Experiente","Novato"]:
 
+    print(f"Iniciando a simulação do perfil {nome_perfil}.\n")
+
     dados_perfil=perfis[nome_perfil]
 
-    for dificuldade in range(1):
+    for dificuldade in [1]:
+
+        print(f"Iniciando simulação do perfil {nome_perfil} na dificuldade {dificuldade}.\n")
 
         for i in range(PARTIDAS_POR_PERFIL):
 
@@ -56,5 +60,5 @@ for nome_perfil in ["Cauteloso","Apressado","Experiente","Novato"]:
 df_ml=pd.DataFrame(dados_ml)
 df_analise=pd.DataFrame(dados_analise)
 
-df_ml.to_csv("dados_ml_dda8.csv",index=False,encoding="utf-8-sig")
-df_analise.to_csv("analise_partidas_dda8.csv", index=False, encoding="utf-8-sig")
+df_ml.to_csv("dados_ml_dda9_5-50-75.csv",index=False,encoding="utf-8-sig")
+df_analise.to_csv("analise_partidas_dda9_5-50-75.csv", index=False, encoding="utf-8-sig")

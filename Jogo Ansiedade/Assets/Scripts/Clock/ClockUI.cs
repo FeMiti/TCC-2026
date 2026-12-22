@@ -11,15 +11,8 @@ public class ClockUI : MonoBehaviour
 
     public void UpdateClock()
     {
-        hourText.text=ClockManager.Instance.currentHour.ToString();
-        if (ClockManager.Instance.currentMinute == 0)
-        {
-            minutesText.text="00";
-        }
-        else
-        {            
-            minutesText.text=ClockManager.Instance.currentMinute.ToString();
-        }
+        hourText.text=ClockManager.Instance.currentHour.ToString("D2");          
+        minutesText.text=ClockManager.Instance.currentMinute.ToString("D2");
     }
 
     public void EndClock(EndingList ending)
@@ -30,10 +23,10 @@ public class ClockUI : MonoBehaviour
         switch (ending)
         {
             case EndingList.TasksCompleted:
-                finalText.text="All tasks completed!";
+                finalText.text="Todas as tarefas completas!";
                 break;
             case EndingList.OutOfTime:
-                finalText.text="Time's UP!";
+                finalText.text="Acabou o tempo!";
                 break;
             case EndingList.PanicAttack:
                 finalText.text="...";

@@ -16,6 +16,8 @@ public class LavarLouça : MonoBehaviour, IMinigame
 
     private Button[] dirtButtons;
 
+    [SerializeField] private List<Texture2D> sujeiraImagem;
+
     private int numberOfDirt=0;
     private int cleanedDirt=0;
 
@@ -32,12 +34,6 @@ public class LavarLouça : MonoBehaviour, IMinigame
     {
         minigameManager=manager;
 
-        Debug.Log("=== SETUP LAVAR LOUÇA ===");
-        Debug.Log($"Instância do Manager: {manager.GetInstanceID()}");
-        Debug.Log($"Quantidade de louças disponíveis: {manager.loucas.Count}");
-        Debug.Log($"Conteúdo de loucas: {string.Join(", ", manager.loucas)}");
-        Debug.Log($"Quantidade de dishes: {dishes.Count}");
-
         if (manager.loucas.Count == 0)
         {
             Debug.LogError("A lista loucas está vazia!");
@@ -46,9 +42,6 @@ public class LavarLouça : MonoBehaviour, IMinigame
 
         int rand = Random.Range(0,manager.loucas.Count);
         int dishIndex = manager.loucas[rand];
-
-        Debug.Log($"Posição aleatória: {rand}");
-        Debug.Log($"Índice da louça selecionada: {dishIndex}");
 
         if (dishIndex < 0 || dishIndex >= dishes.Count)
         {
@@ -86,7 +79,8 @@ public class LavarLouça : MonoBehaviour, IMinigame
         ShuffleDirt();
         for(int i = 0; i < numberOfDirt; i++)
         {
-            dirtButtons[i].image.enabled=true;
+            dirtButtons[i].GetComponent<RawImage>().enabled=true;
+            dirtButtons[i].GetComponent<RawImage>().texture=sujeiraImagem[Random.Range(0,sujeiraImagem.Count)];
             dirtButtons[i].interactable=true;
         }
 
@@ -130,7 +124,7 @@ public class LavarLouça : MonoBehaviour, IMinigame
     public void CleanDirt(Button dirt)
     {
         dirt.interactable=false;
-        dirt.image.enabled=false;
+        dirt.GetComponent<RawImage>().enabled=false;
 
         cleanedDirt++;
     }
@@ -156,7 +150,7 @@ public class LavarLouça : MonoBehaviour, IMinigame
     public void FinishMinigame()
     {
         AnxietyManager.Instance.DecreaseAnxiety(0);
-        TaskManager.Instance.CompleteTask(TaskList.LavarLouça);
+        TaskManager.Instance.CompleteTask(TaskList.LavarLouças);
         minigameManager.CloseMinigame();
     }
 }

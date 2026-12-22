@@ -23,7 +23,7 @@ public class EndingManager : MonoBehaviour
         currentEnding=ending;
 
         ClockManager.Instance.StopAllCoroutines();
-        clockUI.EndClock(ending);
+        //clockUI.EndClock(ending);
 
         if (MinigameManager.Instance.onMinigame)
         {
