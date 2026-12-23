@@ -70,6 +70,7 @@ public class Entrega : MonoBehaviour, IMinigame
         else
         {
             AnxietyManager.Instance.IncreaseAnxiety(5);
+            ThoughtManager.Instance.Pensar(TaskList.AtenderPorta,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
             
             DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes++;
         }

@@ -74,6 +74,7 @@ public class MessageMinigame : MonoBehaviour, IMinigame
     public void WrongAnswer()
     {
         AnxietyManager.Instance.IncreaseAnxiety(10);
+        ThoughtManager.Instance.Pensar(TaskList.ResponderMensagem,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
 
         DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes++;
     }

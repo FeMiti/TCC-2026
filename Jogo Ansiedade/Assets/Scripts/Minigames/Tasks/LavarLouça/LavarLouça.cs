@@ -132,6 +132,7 @@ public class LavarLouça : MonoBehaviour, IMinigame
     private void FailMinigame()
     {
         AnxietyManager.Instance.IncreaseAnxiety(15);
+        ThoughtManager.Instance.Pensar(TaskList.LavarLouças,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
 
         DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes++;
 

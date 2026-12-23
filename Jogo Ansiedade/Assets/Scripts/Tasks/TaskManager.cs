@@ -93,7 +93,7 @@ public class TaskManager : MonoBehaviour
         currentTask=remainingTasks[rand];
 
         taskUI.UpdateTaskText(remainingTasks.Count);
-        HighlightManager.Instance.HighlightTask(currentTask);
+        ThoughtManager.Instance.Pensar(currentTask,AnxietyManager.Instance.currentState,ThoughtTypes.NextTask);
         lastWasCompulsion=false;
 
         gameData.taskName=currentTask.ToString();
@@ -106,7 +106,7 @@ public class TaskManager : MonoBehaviour
         currentTask=allCompulsions[rand];
 
         taskUI.UpdateTaskText(remainingTasks.Count);
-        HighlightManager.Instance.HighlightTask(currentTask);
+        ThoughtManager.Instance.Pensar(currentTask,AnxietyManager.Instance.currentState,ThoughtTypes.NextTask);
         lastWasCompulsion=true;
     }
 
@@ -115,6 +115,6 @@ public class TaskManager : MonoBehaviour
         currentTask=allEndings[(int)EndingManager.Instance.currentEnding];
 
         taskUI.UpdateTaskText(0);
-        HighlightManager.Instance.HighlightTask(currentTask);
+        ThoughtManager.Instance.Pensar(currentTask,AnxietyManager.Instance.currentState,ThoughtTypes.NextTask);
     }
 }

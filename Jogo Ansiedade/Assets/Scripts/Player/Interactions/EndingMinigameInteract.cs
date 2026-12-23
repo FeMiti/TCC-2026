@@ -27,7 +27,6 @@ public class EndingMinigameInteract : MonoBehaviour, IInteract
 
         if (minigamePrefab != null)
         {
-            HighlightManager.Instance.ClearHighlight();
             PauseMenu.Instance.onEnding=true;
             PauseMenu.Instance.SetCanvas(gameUI,false);
             MinigameManager.Instance.OpenMinigame(minigamePrefab);
