@@ -141,7 +141,7 @@ public class LavarLouça : MonoBehaviour, IMinigame
             if (dirtButtons[i].interactable)
             {
                 dirtButtons[i].interactable=false;
-                dirtButtons[i].image.enabled=false;
+                dirtButtons[i].GetComponent<RawImage>().enabled=false;
             }
         }
 
