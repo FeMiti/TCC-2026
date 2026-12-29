@@ -1,5 +1,6 @@
 import pandas as pd
 import random
+import time
 
 from Agentes.perfis import perfis
 from Minigames.minigames import minigames
@@ -19,6 +20,8 @@ dados_analise=[]
 
 id_partida=0
 dda=DDA()
+
+inicio=time.perf_counter()
 
 for nome_perfil in ["Cauteloso","Apressado","Experiente","Novato"]:
 
@@ -60,5 +63,9 @@ for nome_perfil in ["Cauteloso","Apressado","Experiente","Novato"]:
 df_ml=pd.DataFrame(dados_ml)
 df_analise=pd.DataFrame(dados_analise)
 
-df_ml.to_csv("dados_ml_dda9_5-50-75.csv",index=False,encoding="utf-8-sig")
-df_analise.to_csv("analise_partidas_dda9_5-50-75.csv", index=False, encoding="utf-8-sig")
+fim=time.perf_counter()
+
+print(f"Tempo: {fim-inicio:.6} segundos")
+
+df_ml.to_csv("dados_ml_dda9_C1.csv",index=False,encoding="utf-8-sig")
+df_analise.to_csv("analise_partidas_dda9_C1.csv", index=False, encoding="utf-8-sig")

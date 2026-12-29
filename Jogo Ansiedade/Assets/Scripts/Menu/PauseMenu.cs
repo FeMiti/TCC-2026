@@ -18,6 +18,12 @@ public class PauseMenu : MonoBehaviour
         Instance=this;
     }
 
+    private void Start()
+    {
+        Cursor.visible=false;
+        Cursor.lockState=CursorLockMode.Locked;   
+    }
+
     // Update is called once per frame
     void Update()
     {

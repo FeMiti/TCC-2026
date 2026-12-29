@@ -165,7 +165,8 @@ public class SepararRoupas : MonoBehaviour, IMinigame
     public IEnumerator FailMinigame()
     {
         AnxietyManager.Instance.IncreaseAnxiety(5*numberOfErrors);
-        ThoughtManager.Instance.Pensar(TaskList.SepararRoupas,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
+        if(AnxietyManager.Instance.currentAnxiety<100)
+            ThoughtManager.Instance.Pensar(TaskList.SepararRoupas,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
 
         DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes+=numberOfErrors;
 

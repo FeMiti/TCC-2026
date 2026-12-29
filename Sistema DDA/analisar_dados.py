@@ -1,5 +1,6 @@
 import pandas as pd
 from pathlib import Path
+import sys
 
 ARQUIVO = Path(__file__).parent/"analise_partidas_dda9_4-50-70.csv"
 
@@ -219,42 +220,41 @@ def analisar_grupo(df_grupo,perfis,titulo):
         float_format=lambda x: f"{x:.2f}",
         na_rep="-"
     ))
-
     # Comportamento do DDA
-    variaveis_dda = [
-        "aumentos_dificuldade",
-        "dificuldade_mantida",
-        "diminuicoes_dificuldade",
-        "dificuldade_media",
-        "desempenho"
-    ]
+    #variaveis_dda = [
+        #"aumentos_dificuldade",
+        #"dificuldade_mantida",
+        #"diminuicoes_dificuldade",
+        #"dificuldade_media"
+        #"desempenho"
+    #]
 
-    comportamento_dda = df_grupo.pivot_table(
-        index="perfil",
-        columns="resultado",
-        values=variaveis_dda,
-        aggfunc="mean"
-    )
+    #comportamento_dda = df_grupo.pivot_table(
+       #index="perfil",
+        #columns="resultado",
+        #values=variaveis_dda,
+        #aggfunc="mean"
+    #)
 
-    comportamento_dda = comportamento_dda.reindex(
-        index=perfis
-    )
+    #comportamento_dda = comportamento_dda.reindex(
+        #index=perfis
+    #)
 
-    comportamento_dda = comportamento_dda.reindex(
-        columns=pd.MultiIndex.from_product([
-            variaveis_dda,
-            ["vitoria", "derrota"]
-        ])
-    )
+    #comportamento_dda = comportamento_dda.reindex(
+        #columns=pd.MultiIndex.from_product([
+            #variaveis_dda,
+            #["vitoria", "derrota"]
+        #])
+    #)
 
-    print("\n" + "=" * 55)
-    print("COMPORTAMENTO DO DDA POR PERFIL")
-    print("=" * 55)
+    #print("\n" + "=" * 55)
+    #print("COMPORTAMENTO DO DDA POR PERFIL")
+    #print("=" * 55)
 
-    print(comportamento_dda.to_string(
-        float_format=lambda x: f"{x:.2f}",
-        na_rep="-"
-    ))
+    #print(comportamento_dda.to_string(
+    #    float_format=lambda x: f"{x:.2f}",
+    #    na_rep="-"
+    #))
 
 if __name__=="__main__":
     main()

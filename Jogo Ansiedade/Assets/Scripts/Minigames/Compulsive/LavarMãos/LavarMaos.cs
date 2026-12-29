@@ -128,7 +128,8 @@ public class LavarMaos : MonoBehaviour, IMinigame
     public IEnumerator FailMinigame()
     {
         AnxietyManager.Instance.IncreaseAnxiety(10);
-        ThoughtManager.Instance.Pensar(TaskList.LavarMãos,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
+        if(AnxietyManager.Instance.currentAnxiety<100)
+            ThoughtManager.Instance.Pensar(TaskList.LavarMãos,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
 
         DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes++;
 

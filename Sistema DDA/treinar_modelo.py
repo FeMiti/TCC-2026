@@ -22,8 +22,8 @@ from sklearn.metrics import (
 
 from sklearn.calibration import calibration_curve
 
-ARQUIVO_CSV=Path(__file__).parent/"dados_ml.csv"
-ARQUIVO_MODELO=Path(__file__).parent/"modelo_dda11.joblib"
+ARQUIVO_CSV=Path(__file__).parent/"dados_ml_dda9_5-50-75.csv"
+ARQUIVO_MODELO=Path(__file__).parent/"modelo_dda9_5-50-75_aoquadrado.joblib"
 
 def main():
 

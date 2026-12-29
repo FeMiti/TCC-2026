@@ -85,7 +85,8 @@ public class HomeworkMinigame : MonoBehaviour, IMinigame
     private void WrongAnswer()
     {
         AnxietyManager.Instance.IncreaseAnxiety(10);
-        ThoughtManager.Instance.Pensar(TaskList.FazerTarefa,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
+        if(AnxietyManager.Instance.currentAnxiety<100)
+            ThoughtManager.Instance.Pensar(TaskList.FazerTarefa,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
 
         DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes++;
 

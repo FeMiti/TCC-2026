@@ -43,6 +43,8 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         controller = GetComponent<CharacterController>();
+        Cursor.visible=false;
+        Cursor.lockState=CursorLockMode.Locked;
     }
 
     public void TeleportPlayer(Vector3 localTeleportado)

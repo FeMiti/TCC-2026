@@ -197,7 +197,8 @@ public class OrdenarLivros : MonoBehaviour, IMinigame
     private void FailMinigame()
     {
         AnxietyManager.Instance.IncreaseAnxiety(10);
-        ThoughtManager.Instance.Pensar(TaskList.OrdenarLivros,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
+        if(AnxietyManager.Instance.currentAnxiety<100)
+            ThoughtManager.Instance.Pensar(TaskList.OrdenarLivros,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
 
         DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes++;
     }

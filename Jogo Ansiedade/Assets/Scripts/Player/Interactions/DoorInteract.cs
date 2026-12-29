@@ -14,6 +14,8 @@ public class DoorInteract : MonoBehaviour, IInteract
     [SerializeField] private bool positiveAngle=true;
     [SerializeField] GameObject root;
 
+    [SerializeField] public bool canInteract;
+
 
     private bool isOpen=false;
     private bool isMoving=false;
@@ -32,7 +34,7 @@ public class DoorInteract : MonoBehaviour, IInteract
 
     public void Interaction()
     {
-        if(isMoving) return;
+        if(isMoving || !canInteract) return;
 
         StartCoroutine(RotateDoor());
     }

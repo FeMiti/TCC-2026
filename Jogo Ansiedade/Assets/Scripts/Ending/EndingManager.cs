@@ -10,6 +10,7 @@ public class EndingManager : MonoBehaviour
     private ClockUI clockUI;
 
     [SerializeField] private GameObject sister;
+    [SerializeField] private DoorInteract sisterDoor;
 
     private void Awake()
     {
@@ -33,6 +34,11 @@ public class EndingManager : MonoBehaviour
         if (currentEnding == EndingList.OutOfTime)
         {
             sister.SetActive(true);
+        }
+
+        else if (currentEnding == EndingList.PanicAttack)
+        {
+            sisterDoor.canInteract=true;
         }
 
         if (currentEnding != EndingList.TasksCompleted)

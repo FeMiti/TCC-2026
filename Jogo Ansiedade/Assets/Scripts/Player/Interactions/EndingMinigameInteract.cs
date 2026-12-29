@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
@@ -14,6 +15,7 @@ public class EndingMinigameInteract : MonoBehaviour, IInteract
     [SerializeField] private TaskList taskList;
 
     [SerializeField] private CanvasGroup gameUI;
+    [SerializeField] private List<GameObject> joao;
 
     public void Interaction()
     {
@@ -30,6 +32,9 @@ public class EndingMinigameInteract : MonoBehaviour, IInteract
             PauseMenu.Instance.onEnding=true;
             PauseMenu.Instance.SetCanvas(gameUI,false);
             MinigameManager.Instance.OpenMinigame(minigamePrefab);
+            MenuCamera.Instance.ChangeCamera((int)EndingManager.Instance.currentEnding);
+            joao[0].SetActive(false);
+            joao[(int)EndingManager.Instance.currentEnding].SetActive(true);
         }
         else
         {
