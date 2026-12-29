@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,15 +14,12 @@ public class PauseMenu : MonoBehaviour
 
     [SerializeField] private GameObject pauseMenu;
 
+    [SerializeField] private List<GameObject> desativados;
+    [SerializeField] private List<GameObject> ativados;
+
     private void Awake()
     {
         Instance=this;
-    }
-
-    private void Start()
-    {
-        Cursor.visible=false;
-        Cursor.lockState=CursorLockMode.Locked;   
     }
 
     // Update is called once per frame
@@ -33,6 +31,7 @@ public class PauseMenu : MonoBehaviour
         {
             if (isPaused)
             {
+                ResumeEsc();
                 ResumeGame();
             }
             else
@@ -70,14 +69,10 @@ public class PauseMenu : MonoBehaviour
         isPaused=false;
     }
 
-    public void RestartGame()
-    {
-        SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
-    }
-
     public void QuitGame()
     {
-        Application.Quit();
+        GameSettings.inGame=false;
+        SceneManager.LoadScene("Menu");
     }
 
     public void SetCanvas(CanvasGroup canvas, bool state)
@@ -93,5 +88,17 @@ public class PauseMenu : MonoBehaviour
 
         canvas.interactable=state;
         canvas.blocksRaycasts=state;
+    }
+
+    private void ResumeEsc()
+    {
+        for(int i = 0; i < ativados.Count; i++)
+        {
+            ativados[i].SetActive(true);
+        }
+        for(int i = 0; i < desativados.Count; i++)
+        {
+            desativados[i].SetActive(false);
+        }
     }
 }

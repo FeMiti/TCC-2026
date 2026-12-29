@@ -24,14 +24,16 @@ public class MainMenu : MonoBehaviour
     public void OptionsMenu()
     {
         mainMenu.SetActive(false);
-        MenuCamera.Instance.ChangeCamera(1);
+        if(!GameSettings.inGame)
+            MenuCamera.Instance.ChangeCamera(1);
         optionsMenu.SetActive(true);
     }
 
     public void InfoMenu()
     {
         mainMenu.SetActive(false);
-        MenuCamera.Instance.ChangeCamera(2);
+        if(!GameSettings.inGame)
+            MenuCamera.Instance.ChangeCamera(2);
         infoMenu.SetActive(true);
     }
 
@@ -39,7 +41,8 @@ public class MainMenu : MonoBehaviour
     {
         optionsMenu.SetActive(false);
         infoMenu.SetActive(false);
-        MenuCamera.Instance.ChangeCamera(0);
+        if(!GameSettings.inGame)
+            MenuCamera.Instance.ChangeCamera(0);
         mainMenu.SetActive(true);
     }
 
