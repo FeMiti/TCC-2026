@@ -69,11 +69,15 @@ public class Entrega : MonoBehaviour, IMinigame
         }
         else
         {
-            AnxietyManager.Instance.IncreaseAnxiety(5);
+            int modificadorDano;
+            if(DDAController.Instance.dificuldadeAtual==0)
+                modificadorDano=0;
+            else
+                modificadorDano=5;
+
+            AnxietyManager.Instance.IncreaseAnxiety(5+modificadorDano);
             if(AnxietyManager.Instance.currentAnxiety<100)
                 ThoughtManager.Instance.Pensar(TaskList.AtenderPorta,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
-            
-            DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes++;
         }
     }
 

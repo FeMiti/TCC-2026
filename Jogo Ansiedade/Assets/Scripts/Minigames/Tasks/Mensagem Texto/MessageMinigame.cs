@@ -67,17 +67,20 @@ public class MessageMinigame : MonoBehaviour, IMinigame
 
     public void RightAnswer()
     {
-        AnxietyManager.Instance.DecreaseAnxiety(0);
         FinishMinigame();
     }
 
     public void WrongAnswer()
     {
-        AnxietyManager.Instance.IncreaseAnxiety(10);
+        int modificadorDano;
+        if(DDAController.Instance.dificuldadeAtual==0)
+            modificadorDano=0;
+        else
+            modificadorDano=5;
+
+        AnxietyManager.Instance.IncreaseAnxiety(10+modificadorDano);
         if(AnxietyManager.Instance.currentAnxiety<100)
             ThoughtManager.Instance.Pensar(TaskList.ResponderMensagem,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
-
-        DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes++;
     }
     
     public void FinishMinigame()

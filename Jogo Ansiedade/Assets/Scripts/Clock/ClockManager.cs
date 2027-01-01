@@ -50,6 +50,7 @@ public class ClockManager : MonoBehaviour
 
                 yield return new WaitForSeconds(timeUntilChange);
 
+                DDAController.Instance.dados.tempo_decorrido++;
                 currentMinute+=5;
                 timesSinceLastTask++;
 

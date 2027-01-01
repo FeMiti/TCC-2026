@@ -164,11 +164,15 @@ public class SepararRoupas : MonoBehaviour, IMinigame
 
     public IEnumerator FailMinigame()
     {
-        AnxietyManager.Instance.IncreaseAnxiety(5*numberOfErrors);
+        int modificadorDano;
+        if(DDAController.Instance.dificuldadeAtual==0)
+            modificadorDano=0;
+        else
+            modificadorDano=5;
+
+        AnxietyManager.Instance.IncreaseAnxiety((5+modificadorDano)*numberOfErrors);
         if(AnxietyManager.Instance.currentAnxiety<100)
             ThoughtManager.Instance.Pensar(TaskList.SepararRoupas,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
-
-        DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes+=numberOfErrors;
 
         yield return StartCoroutine(BlinkRed());
 
@@ -227,7 +231,6 @@ public class SepararRoupas : MonoBehaviour, IMinigame
 
     public void FinishMinigame()
     {
-        AnxietyManager.Instance.DecreaseAnxiety(0);
         TaskManager.Instance.CompleteTask(TaskList.SepararRoupas);
         minigameManager.CloseMinigame();
     }

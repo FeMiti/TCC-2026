@@ -8,6 +8,8 @@ using UnityEngine;
 
 public class DDAConnector : MonoBehaviour
 {
+    public static DDAConnector Instance;
+
     private Process processoPython;
 
     [Header("Config")]
@@ -15,10 +17,24 @@ public class DDAConnector : MonoBehaviour
 
     private string caminhoScript;
 
+    public bool DDAligado=true;
+
     public bool DDAPronto {get; private set; }=false;
+
+    private TaskCompletionSource<string> respostaPendente;
+
+    private readonly object travaResposta=new object();
 
     private void Awake()
     {
+        Instance=this;
+
+        if (GameSettings.difficulty != 3)
+        {
+            DDAligado=false;
+            return;
+        }
+
         caminhoScript=Path.Combine(
             Application.streamingAssetsPath,
             "Integracao_DDA",
@@ -100,20 +116,142 @@ public class DDAConnector : MonoBehaviour
             {
                 DDAPronto=true;
                 UnityEngine.Debug.Log("DDA carregado e pronto.");
+
+                DDAController.Instance.IniciarDDA();
+
+                _=LerRespostasPython();
             }
         }
         catch(Exception erro){
-                UnityEngine.Debug.LogError(
+            UnityEngine.Debug.LogError(
                 "Erro ao verificar inicialização do DDA: " + erro.Message
-            );
+                );
+            
+            DDAController.Instance.ErroIniciarDDA();
         }
     }
 
-    private void EncerrarPython()
+    private Task LerRespostasPython()
+    {
+        Process processo=processoPython;
+
+        return Task.Run(() =>
+        {
+            try{
+                while (!processo.HasExited)
+                {
+                    string mensagem=processo.StandardOutput.ReadLine();
+
+                    if(mensagem==null)
+                        return;
+
+                    TaskCompletionSource<string> tarefa;
+
+                    lock (travaResposta)
+                    {
+                        tarefa=respostaPendente;
+                        respostaPendente=null;
+                    }
+
+                    if(tarefa!=null)
+                        tarefa.TrySetResult(mensagem);
+                    else
+                        UnityEngine.Debug.LogWarning("[Python] Resposta recebida sem solicitação pendente: " + mensagem);
+                }
+            }
+            catch(Exception erro)
+            {
+                UnityEngine.Debug.LogWarning(
+                    "Erro durante a leitura do Python: " + erro.Message
+                );
+            }
+            finally
+            {
+                DDAPronto=false;
+
+                InterromperRespostaPendente();
+            }
+        });
+    }
+
+    private void InterromperRespostaPendente()
+    {
+        TaskCompletionSource<string> tarefa;
+
+        lock (travaResposta)
+        {
+            tarefa=respostaPendente;
+            respostaPendente=null;
+        }
+
+        tarefa?.TrySetException(new Exception("Servidor Python encerrou comunicação."));
+    }
+
+    public async Task<DDAResultados> EnviarDados(DDADados dados)
+    {
+        if(!DDAPronto || processoPython==null || processoPython.HasExited)
+        {
+            UnityEngine.Debug.LogError("Servidor Python indisponível");
+            return null;
+        }
+
+        TaskCompletionSource<string> tarefa=
+            new TaskCompletionSource<string>(
+                TaskCreationOptions.RunContinuationsAsynchronously
+            );
+
+        lock (travaResposta)
+        {
+            if (respostaPendente != null)
+            {
+                UnityEngine.Debug.LogError("Já eiste solicitação DDA aguardando resposta.");
+
+                return null;
+            }
+
+            respostaPendente=tarefa;
+        }
+
+        try
+        {
+            string json=JsonUtility.ToJson(dados);
+
+            processoPython.StandardInput.WriteLine(json);
+            processoPython.StandardInput.Flush();
+
+            string resposta=await tarefa.Task;
+
+            DDAResultados resultado=JsonUtility.FromJson<DDAResultados>(resposta);
+
+            return resultado; 
+        }
+        catch(Exception erro)
+        {
+            lock (travaResposta)
+            {
+                if(respostaPendente==tarefa)
+                    respostaPendente=null;
+            }
+
+            UnityEngine.Debug.LogError(
+                "Erro na comunicação com Python: " + erro.Message
+            );
+
+            return null;
+        }
+    }
+
+    public void EncerrarPython()
     {
 
         if (processoPython == null)
         return;
+
+        DDAPronto=false;
+        DDAligado=false;
+        InterromperRespostaPendente();
+
+        DDAController.Instance.EncerrarDDA();
 
         UnityEngine.Debug.Log("Encerrando...");
 
@@ -145,7 +283,7 @@ public class DDAConnector : MonoBehaviour
         }
     }
 
-    private void OnAplicationQuit()
+    private void OnApplicationQuit()
     {
         EncerrarPython();
     }

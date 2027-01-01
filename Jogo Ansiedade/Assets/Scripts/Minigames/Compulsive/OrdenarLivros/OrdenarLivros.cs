@@ -196,22 +196,27 @@ public class OrdenarLivros : MonoBehaviour, IMinigame
 
     private void FailMinigame()
     {
-        AnxietyManager.Instance.IncreaseAnxiety(10);
+        int modificadorDano;
+        if(DDAController.Instance.dificuldadeAtual==0)
+            modificadorDano=0;
+        else
+            modificadorDano=5;
+
+        AnxietyManager.Instance.IncreaseAnxiety(10+modificadorDano);
         if(AnxietyManager.Instance.currentAnxiety<100)
             ThoughtManager.Instance.Pensar(TaskList.OrdenarLivros,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
-
-        DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes++;
     }
 
     public void FinishMinigame()
     {
-        AnxietyManager.Instance.DecreaseAnxiety(5);
+        int modificadorCura;
+        if(DDAController.Instance.dificuldadeAtual<=1)
+            modificadorCura=0;
+        else
+            modificadorCura=-5;
+
+        AnxietyManager.Instance.DecreaseAnxiety(5+modificadorCura);
         minigameManager.CloseMinigame();
-
-        DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].anxietyAfter=AnxietyManager.Instance.currentAnxiety;
-        DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].timeAtConclusion=Time.time;
-
-        DataCollector.Instance.currentData++;
 
         TaskManager.Instance.PickNextTask();
     }

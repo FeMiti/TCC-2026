@@ -21,6 +21,9 @@ public class EndingManager : MonoBehaviour
 
     public void EndGame(EndingList ending)
     {
+        if(DDAConnector.Instance.DDAligado)
+            DDAConnector.Instance.EncerrarPython();
+
         currentEnding=ending;
 
         ClockManager.Instance.StopAllCoroutines();
@@ -39,15 +42,7 @@ public class EndingManager : MonoBehaviour
         else if (currentEnding == EndingList.PanicAttack)
         {
             sisterDoor.canInteract=true;
-        }
-
-        if (currentEnding != EndingList.TasksCompleted)
-        {
-            DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].anxietyAfter=AnxietyManager.Instance.currentAnxiety;
-            DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].timeAtConclusion=Time.time;
-        }
-        
-        DataCollector.Instance.ending=currentEnding;
+        }      
 
         TaskManager.Instance.PickEndingTask();
     }

@@ -131,11 +131,15 @@ public class LavarLouça : MonoBehaviour, IMinigame
 
     private void FailMinigame()
     {
-        AnxietyManager.Instance.IncreaseAnxiety(15);
+        int modificadorDano;
+        if(DDAController.Instance.dificuldadeAtual==0)
+            modificadorDano=0;
+        else
+            modificadorDano=5;
+
+        AnxietyManager.Instance.IncreaseAnxiety(15+modificadorDano);
         if(AnxietyManager.Instance.currentAnxiety<100)
             ThoughtManager.Instance.Pensar(TaskList.LavarLouças,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
-
-        DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes++;
 
         for(int i = 0; i < numberOfDirt; i++)
         {
@@ -151,7 +155,6 @@ public class LavarLouça : MonoBehaviour, IMinigame
 
     public void FinishMinigame()
     {
-        AnxietyManager.Instance.DecreaseAnxiety(0);
         TaskManager.Instance.CompleteTask(TaskList.LavarLouças);
         minigameManager.CloseMinigame();
     }

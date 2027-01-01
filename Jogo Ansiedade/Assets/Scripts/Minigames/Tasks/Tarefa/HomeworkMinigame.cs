@@ -78,17 +78,20 @@ public class HomeworkMinigame : MonoBehaviour, IMinigame
 
     private void RightAnswer()
     {
-        AnxietyManager.Instance.DecreaseAnxiety(0);
         FinishMinigame();
     }
 
     private void WrongAnswer()
     {
-        AnxietyManager.Instance.IncreaseAnxiety(10);
+        int modificadorDano;
+        if(DDAController.Instance.dificuldadeAtual==0)
+            modificadorDano=0;
+        else
+            modificadorDano=5;
+
+        AnxietyManager.Instance.IncreaseAnxiety(10+modificadorDano);
         if(AnxietyManager.Instance.currentAnxiety<100)
             ThoughtManager.Instance.Pensar(TaskList.FazerTarefa,AnxietyManager.Instance.currentState,ThoughtTypes.Damage);
-
-        DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].numberOfMistakes++;
 
         answerInput.text="";
     }

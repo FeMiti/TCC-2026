@@ -15,6 +15,7 @@ public class EndingMinigameInteract : MonoBehaviour, IInteract
     [SerializeField] private TaskList taskList;
 
     [SerializeField] private CanvasGroup gameUI;
+    [SerializeField] private CanvasGroup effectsUI;
     [SerializeField] private List<GameObject> joao;
 
     public void Interaction()
@@ -31,6 +32,7 @@ public class EndingMinigameInteract : MonoBehaviour, IInteract
         {
             PauseMenu.Instance.onEnding=true;
             PauseMenu.Instance.SetCanvas(gameUI,false);
+            PauseMenu.Instance.SetCanvas(effectsUI,false);
             MinigameManager.Instance.OpenMinigame(minigamePrefab);
             MenuCamera.Instance.ChangeCamera((int)EndingManager.Instance.currentEnding);
             joao[0].SetActive(false);

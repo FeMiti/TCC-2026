@@ -1,7 +1,12 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class AnxietyManager : MonoBehaviour
 {
+
+    [SerializeField] private CameraMotion motion;
+
+    [SerializeField] private RawImage tunnelVision;
 
     private AnxietyUI anxietyUI;
 
@@ -37,13 +42,20 @@ public class AnxietyManager : MonoBehaviour
 
         currentAnxiety=Mathf.Clamp(currentAnxiety,0,maxAnxiety);
 
+        DDAController.Instance.dados.ansiedade=currentAnxiety;
+
         if(currentAnxiety>=highAnxietyLimit && currentState != AnxietyState.Panicking)
         {
             UpdateState(AnxietyState.Panicking);
+            motion.IniciarTontura();
+            if(GameSettings.anxietyEffects)
+                tunnelVision.color=new Color32(255,255,255,255);
         }
         else if(currentAnxiety>=lowAnxietyLimit && currentAnxiety<highAnxietyLimit && currentState != AnxietyState.Anxious)
         {
             UpdateState(AnxietyState.Anxious);
+            if(GameSettings.anxietyEffects)
+                tunnelVision.color=new Color32(255,255,255,128);
         }
 
         anxietyUI.UpdateAnxietyBar();
@@ -60,13 +72,20 @@ public class AnxietyManager : MonoBehaviour
 
         currentAnxiety=Mathf.Clamp(currentAnxiety,0,maxAnxiety);
 
+        DDAController.Instance.dados.ansiedade=currentAnxiety;
+
         if(currentAnxiety<lowAnxietyLimit && currentState != AnxietyState.Calm)
         {
             UpdateState(AnxietyState.Calm);
+            if(GameSettings.anxietyEffects)
+                tunnelVision.color=new Color32(255,255,255,0);
         }
         else if(currentAnxiety<highAnxietyLimit && currentAnxiety>=lowAnxietyLimit && currentState != AnxietyState.Anxious)
         {
             UpdateState(AnxietyState.Anxious);
+            motion.EncerrarTontura();
+            if(GameSettings.anxietyEffects)
+                tunnelVision.color=new Color32(255,255,255,128);
         }
 
         anxietyUI.UpdateAnxietyBar();

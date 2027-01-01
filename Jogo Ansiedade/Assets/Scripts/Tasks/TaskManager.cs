@@ -8,7 +8,7 @@ public class TaskManager : MonoBehaviour
 
     public static TaskManager Instance;
 
-    [SerializeField] private List<TaskList> allTasks;
+    [SerializeField] public List<TaskList> allTasks;
 
     [SerializeField] private List<TaskList> allCompulsions;
 
@@ -43,16 +43,12 @@ public class TaskManager : MonoBehaviour
         if(completed != currentTask) return;
 
         remainingTasks.Remove(completed);
+        DDAController.Instance.dados.tarefas_restantes--;
 
         if (!lastWasCompulsion)
         {
             ClockManager.Instance.timesSinceLastTask=0;
         }
-
-        DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].anxietyAfter=AnxietyManager.Instance.currentAnxiety;
-        DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].timeAtConclusion=Time.time;
-
-        DataCollector.Instance.currentData++;
 
         PickNextTask();
     }
@@ -66,25 +62,20 @@ public class TaskManager : MonoBehaviour
             return;
         }
 
-        GameData gameData = new GameData
-        {
-            timeStarted = Time.time,
-            anxietyBefore=AnxietyManager.Instance.currentAnxiety,
-            numberOfMistakes=0
-        };
-
         if(!lastWasCompulsion)
         {
+            int modificadorChance;
+            if(DDAController.Instance.dificuldadeAtual<=1)
+                modificadorChance=0;
+            else
+                modificadorChance=1;
+            
             int roll = Random.Range(0,2);
             int anxietyLevel = (int)AnxietyManager.Instance.currentState;
-            Debug.Log(roll + " " + anxietyLevel);
-            if(roll+anxietyLevel>=3)
+            Debug.Log(roll + " " + anxietyLevel + " " + modificadorChance);
+            if(roll+anxietyLevel+modificadorChance>=3)
             {
                 PickNextCompulsion();
-
-                gameData.taskName=currentTask.ToString();
-                DataCollector.Instance.gameDatas.Add(gameData);
-
                 return;
             }
         }
@@ -95,9 +86,6 @@ public class TaskManager : MonoBehaviour
         taskUI.UpdateTaskText(remainingTasks.Count);
         ThoughtManager.Instance.Pensar(currentTask,AnxietyManager.Instance.currentState,ThoughtTypes.NextTask);
         lastWasCompulsion=false;
-
-        gameData.taskName=currentTask.ToString();
-        DataCollector.Instance.gameDatas.Add(gameData);
     }
 
     private void PickNextCompulsion()

@@ -48,7 +48,9 @@ for linha in sys.stdin:
 
         #devolve resultado
         resposta={
-            "probabilidades": resultado
+            "probabilidade_derrota": resultado["derrota"],
+            "probabilidade_vitoria": resultado["vitoria"],
+            "erro": ""
         }
 
     except Exception as erro:

@@ -808,7 +808,6 @@ Transform:
   - {fileID: 2946361173800694259}
   - {fileID: 1828732828361429385}
   - {fileID: 6951359237899324675}
-  - {fileID: 1509533681379033119}
   - {fileID: 3309009849352217461}
   - {fileID: 4375868845530184836}
   - {fileID: 3488384174014374}
@@ -874,6 +873,7 @@ Transform:
   - {fileID: 7089648972844373498}
   - {fileID: 9033071971588280627}
   - {fileID: 5063926642503799965}
+  - {fileID: 1509533681379033119}
   - {fileID: 5568786063036957524}
   - {fileID: 5279818672560021616}
   - {fileID: 7781340796533725858}
@@ -2402,6 +2402,8 @@ MonoBehaviour:
   minigamePrefab: {fileID: 7859421694301406185, guid: c025647965e72bb4ba92b4e8ffe54dc3, type: 3}
   taskList: 9
   gameUI: {fileID: 0}
+  effectsUI: {fileID: 0}
+  joao: []
 --- !u!1001 &1434721796399738987
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7306,6 +7308,8 @@ MonoBehaviour:
   minigamePrefab: {fileID: 7995284073853567337, guid: e4e6d92ff97e73344baf2957e45970d2, type: 3}
   taskList: 10
   gameUI: {fileID: 0}
+  effectsUI: {fileID: 0}
+  joao: []
 --- !u!64 &8943589807773720345
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -9541,6 +9545,8 @@ MonoBehaviour:
   minigamePrefab: {fileID: 8926262862526369088, guid: 2efb74c58b3249f47b23c7e6762af3f2, type: 3}
   taskList: 11
   gameUI: {fileID: 0}
+  effectsUI: {fileID: 0}
+  joao: []
 --- !u!1001 &8135128972047579550
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -25,8 +25,6 @@ public class TaskMinigameInteract : MonoBehaviour, IInteract
 
         if (minigamePrefab != null)
         {
-            DataCollector.Instance.gameDatas[DataCollector.Instance.currentData].timeAtReach=Time.time;
-
             MinigameManager.Instance.OpenMinigame(minigamePrefab);
         }
         else
